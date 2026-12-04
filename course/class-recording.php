@@ -81,11 +81,7 @@ if ($databaseSchedule2027) {
     if (!in_array($workshopTrainer, $availableWorkshopTrainers, true)) $workshopTrainer = '';
     if (!in_array($workshopFilter, ['all', 'exclusive', 'basic', 'physical', 'online'], true)) $workshopFilter = 'all';
     $visibleEvents = array_values(array_filter($classEventRows, static function (array $event) use ($workshopFilter, $workshopMonth, $showWorkshopFilters, $workshopSearch, $workshopTrainer): bool {
-        $basic = ($event['category'] ?? '') === 'basic' || $event['topic'] === 'Basic Will knowledge and Portal Training';
-        $physical = $event['session_format'] === 'Physical';
-        $matchesType = match ($workshopFilter) {
-            'exclusive' => !$basic, 'basic' => $basic, 'physical' => $physical, 'online' => !$physical, default => true,
-        };
+        $matchesType = workshopMatchesType($event, $workshopFilter);
         $matchesSearch = !$showWorkshopFilters || $workshopSearch === ''
             || stripos((string) $event['topic'], $workshopSearch) !== false
             || stripos((string) $event['trainer_name'], $workshopSearch) !== false;
@@ -112,7 +108,7 @@ if ($databaseSchedule2027) {
         <div class="class-filter-options">
             <label><span class="class-filter-visually-hidden">Filter by month</span><select name="workshop_month"><option value="0">All Months</option><?php foreach ($months as $monthIndex => $monthName): ?><option value="<?= $monthIndex + 1 ?>" <?= $workshopMonth === $monthIndex + 1 ? 'selected' : '' ?>><?= escapeHtml(date('F', mktime(0, 0, 0, $monthIndex + 1, 1))) ?></option><?php endforeach; ?></select></label>
             <label><span class="class-filter-visually-hidden">Filter by trainer</span><select name="workshop_trainer"><option value="">All Trainers</option><?php foreach ($availableWorkshopTrainers as $trainer): ?><option value="<?= escapeHtml($trainer) ?>" <?= $workshopTrainer === $trainer ? 'selected' : '' ?>><?= escapeHtml($trainer) ?></option><?php endforeach; ?></select></label>
-            <label><span class="class-filter-visually-hidden">Filter by workshop type</span><select name="workshop_type"><option value="all" <?= $workshopFilter === 'all' ? 'selected' : '' ?>>All Workshops</option><option value="exclusive" <?= $workshopFilter === 'exclusive' ? 'selected' : '' ?>>Regular SmartPlanner</option><option value="basic" <?= $workshopFilter === 'basic' ? 'selected' : '' ?>>Basic Online</option></select></label>
+            <label><span class="class-filter-visually-hidden">Filter by workshop type</span><select name="workshop_type"><option value="all" <?= $workshopFilter === 'all' ? 'selected' : '' ?>>All Workshops</option><option value="exclusive" <?= $workshopFilter === 'exclusive' ? 'selected' : '' ?>>Regular SmartPlanner</option><option value="basic" <?= $workshopFilter === 'basic' ? 'selected' : '' ?>>Basic Online</option><option value="physical" <?= $workshopFilter === 'physical' ? 'selected' : '' ?>>Physical SmartPlanner</option></select></label>
             <input type="hidden" name="workshop_year" value="<?= $selectedWorkshopYear ?>">
             <a class="class-filter-reset" href="<?= escapeHtml($workshopResetUrl) ?>">Reset</a>
         </div>

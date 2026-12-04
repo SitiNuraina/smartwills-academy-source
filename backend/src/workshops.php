@@ -9,6 +9,18 @@ function workshopCategory(array $session): string
     return ($session['topic'] ?? '') === 'Basic Will knowledge and Portal Training' ? 'basic' : 'smartplanner';
 }
 
+function workshopMatchesType(array $session, string $filter): bool
+{
+    $category = workshopCategory($session);
+    return match ($filter) {
+        'exclusive' => $category === 'smartplanner',
+        'basic' => $category === 'basic',
+        'physical' => $category === 'physical',
+        'online' => ($session['session_format'] ?? '') !== 'Physical',
+        default => true,
+    };
+}
+
 function workshopCapacity(array $session): ?int
 {
     if (array_key_exists('capacity', $session) && $session['capacity'] !== null) return max(0, (int) $session['capacity']);

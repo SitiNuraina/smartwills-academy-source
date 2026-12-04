@@ -55,8 +55,8 @@ $learningConfig = ['id' => $id, 'code' => $course['code'] ?? '', 'parentProgramC
         </div>
         <nav class="course-hub-nav">
             <a <?= $learningView ? 'class="is-current" aria-current="page"' : '' ?> href="<?= !$learningView ? 'course-player.php?id=' . $id : '' ?>#lesson-content" id="course-learning-nav"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg></span>Learning</a>
-            <a href="course-player.php?id=<?= $id ?>&view=classes" <?= $classesView ? 'class="is-current" aria-current="page"' : '' ?>><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3M7 18h3"/></svg></span>Workshop</a>
             <a href="course-player.php?id=<?= $id ?>&view=materials" <?= $materialsView ? 'class="is-current" aria-current="page"' : '' ?>><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>Materials</a>
+            <a href="course-player.php?id=<?= $id ?>&view=classes" <?= $classesView ? 'class="is-current" aria-current="page"' : '' ?>><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3M7 18h3"/></svg></span>Workshop</a>
         </nav>
         <nav class="course-hub-nav course-hub-bottom" aria-label="Dashboard navigation">
             <a href="my-learning.php"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>My Learning</a>

@@ -31,11 +31,12 @@ $classEventRows = $scheduleQuery->fetchAll();
     <title>CSPS Workshop Schedule <?= (int) $selectedWorkshopYear ?> | SmartWills Academy</title>
     <link rel="stylesheet" href="assets/css/global.css"><link rel="stylesheet" href="assets/css/components.css"><link rel="stylesheet" href="assets/css/learning.css"><link rel="stylesheet" href="assets/css/workshops.css?v=<?= filemtime(__DIR__ . '/assets/css/workshops.css') ?>">
 <link rel="stylesheet" href="assets/css/typography.css?v=<?= filemtime(__DIR__ . '/assets/css/typography.css') ?>">
+    <script src="assets/js/workshop-filters.js?v=<?= filemtime(__DIR__ . '/assets/js/workshop-filters.js') ?>" defer></script>
 </head>
 <body class="academy-page workshop-page">
 <main class="workshop-schedule-shell">
     <a class="workshop-back" href="home.php">← SmartWills Academy</a>
-    <?php require __DIR__ . '/course/class-recording.php'; ?>
+    <?php $showPublicWorkshopFilters = true; require __DIR__ . '/course/class-recording.php'; ?>
 </main>
 </body>
 </html>

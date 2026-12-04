@@ -1,0 +1,79 @@
+.workshop-legend { display:flex; flex-wrap:wrap; gap:10px 18px; margin:0 0 20px; }
+.workshop-legend-item { display:inline-flex; align-items:center; gap:8px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); line-height:var(--line-height-body); }
+.workshop-legend-item i { width:11px; height:11px; flex-shrink:0; border:1px solid #ccd3dc; border-radius:50%; background:#fff; }
+.workshop-legend-item.is-basic i { border-color:#d8999e; background:#f7e7e9; }
+.workshop-legend-item.is-physical i { border-color:#92b591; background:#e8f1e7; }
+.workshop-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+.workshop-overview > div { display:flex; align-items:baseline; gap:9px; padding:14px 16px; border:1px solid #e3e9f0; border-radius:11px; background:#fafbfd; color:var(--text-color-secondary); font-size:var(--font-size-secondary); line-height:var(--line-height-body); }
+.workshop-overview strong { color:var(--text-color-primary); font-size:var(--font-size-section-title); font-weight:700; line-height:var(--line-height-heading); letter-spacing:var(--letter-spacing-heading); }
+.workshop-admin-link { display:inline-block; margin:0 0 15px; color:#8d303a; font-size:var(--font-size-secondary); font-weight:600; line-height:var(--line-height-body); }
+.workshop-month-list { display:grid; gap:12px; }
+.workshop-month { overflow:hidden; border:1px solid #e3e9f0; border-radius:13px; background:#fff; }
+.workshop-month > summary { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:16px 19px; color:var(--text-color-primary); cursor:pointer; font-family:var(--font-family-base); font-size:var(--font-size-card-title); font-weight:700; line-height:var(--line-height-heading); letter-spacing:var(--letter-spacing-heading); list-style:none; }
+.workshop-month > summary::-webkit-details-marker { display:none; }
+.workshop-month > summary::after { content:'+'; order:3; color:var(--text-color-secondary); font-size:1.25rem; font-weight:400; line-height:1; }
+.workshop-month[open] > summary::after { content:'−'; }
+.workshop-month-count { margin-left:auto; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:400; letter-spacing:normal; }
+.workshop-month .workshop-card-grid { padding:0 16px 16px; }
+.workshop-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:0 0 20px; }
+.workshop-filters label { display:grid; gap:6px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:500; line-height:1.4; }
+.workshop-filters select { min-width:180px; min-height:40px; border:1px solid #d8e0e9; border-radius:8px; padding:7px 10px; background:#fff; color:var(--text-color-primary); font-family:var(--font-family-base); font-size:var(--font-size-body); line-height:1.4; }
+.workshop-card-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.workshop-card { --workshop-accent:#d4dbe4; display:grid; grid-template-columns:62px minmax(0,1fr); gap:16px; width:100%; padding:20px; border:1px solid #e3e9f0; border-left:4px solid var(--workshop-accent); border-radius:13px; background:linear-gradient(120deg,#fff 65%,#f8faff); box-shadow:0 3px 12px #233c5704; }
+.workshop-card.is-basic { --workshop-accent:#c96c76; background:linear-gradient(120deg,#fff 65%,#fcf1f2); }
+.workshop-card.is-physical { --workshop-accent:#709c70; background:linear-gradient(120deg,#fff 65%,#f1f7f0); }
+.workshop-card.is-cancelled { --workshop-accent:#8591a0; background:#f2f4f6; }
+.workshop-card.is-past { opacity:.78; }
+.workshop-card-month { display:flex; flex-direction:column; align-items:center; justify-content:center; align-self:start; width:62px; min-height:62px; border:1px solid #e3ecf8; border-radius:11px; background:#edf3fb; color:var(--text-color-primary); }
+.workshop-card-month strong { font-size:var(--font-size-secondary); font-weight:700; letter-spacing:.04em; line-height:1.2; text-transform:uppercase; }
+.workshop-card-month small { margin-top:3px; color:var(--text-color-secondary); font-size:var(--font-size-small); line-height:1.2; }
+.workshop-card-content { min-width:0; }
+.workshop-category-label { display:inline-block; margin:0 0 6px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:600; line-height:1.4; letter-spacing:normal; }
+.workshop-card-content h3 { margin:0 0 14px; color:var(--text-color-primary); font-family:var(--font-family-base); font-size:var(--font-size-card-title); line-height:var(--line-height-heading); letter-spacing:var(--letter-spacing-heading); font-weight:600; }
+.workshop-card-content dl,.workshop-detail-facts,.workshop-student-summary dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; margin:0; }
+.workshop-card-content dl > div,.workshop-detail-facts > div,.workshop-student-summary dl > div { min-width:0; }
+.workshop-card-content dt,.workshop-detail-facts dt,.workshop-student-summary dt { margin-bottom:2px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:500; line-height:1.4; letter-spacing:normal; }
+.workshop-card-content dd,.workshop-detail-facts dd,.workshop-student-summary dd { margin:0; color:var(--text-color-primary); font-size:var(--font-size-body); font-weight:400; line-height:var(--line-height-body); letter-spacing:normal; overflow-wrap:anywhere; }
+.workshop-card-action { grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:2px; }
+.workshop-card-action .class-session-action { display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:38px; padding:8px 16px; font-family:var(--font-family-base); font-size:var(--font-size-secondary); font-weight:600; line-height:1.4; text-decoration:none; }
+.workshop-status { display:inline-flex; align-items:center; min-height:34px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:500; line-height:1.4; }
+.workshop-status.is-confirmed { color:#27724e; font-weight:600; }
+.workshop-status.is-cancelled { color:#8c3a43; font-weight:600; }
+.workshop-empty { grid-column:1/-1; padding:20px; color:var(--text-color-secondary); font-size:var(--font-size-body); line-height:var(--line-height-body); text-align:center; }
+.workshop-detail-shell { width:min(920px,calc(100% - 32px)); margin:44px auto; }
+.workshop-schedule-shell { width:min(1240px,calc(100% - 32px)); margin:32px auto; }
+.workshop-back { display:inline-block; margin-bottom:16px; color:var(--text-color-secondary); font-size:var(--font-size-secondary); font-weight:500; line-height:var(--line-height-body); text-decoration:none; }
+.workshop-detail-card { padding:clamp(22px,4vw,42px); border-radius:18px; }
+.workshop-detail-card > .eyebrow { margin:0 0 12px; font-size:var(--font-size-small); font-weight:600; letter-spacing:0.04em; }
+.workshop-detail-card h1 { margin:0 0 24px; color:var(--text-color-primary); font-size:var(--font-size-page-title); font-weight:700; line-height:var(--line-height-heading); letter-spacing:var(--letter-spacing-heading); }
+.workshop-detail-facts { padding:18px 0 22px; border-bottom:1px solid #edf0f4; }
+.workshop-student-summary { margin:24px 0; padding:18px; border:1px solid #e3e9f0; border-radius:12px; background:#f8faff; }
+.workshop-student-summary h2 { margin:0 0 15px; color:var(--text-color-primary); font-size:var(--font-size-card-title); font-weight:600; line-height:var(--line-height-heading); }
+.workshop-registration-form { margin-top:20px; }
+.workshop-registration-form p { margin:12px 0 0; color:var(--text-color-secondary); font-size:var(--font-size-secondary); line-height:var(--line-height-body); }
+.workshop-message { margin:20px 0; padding:14px 16px; border-radius:10px; font-size:var(--font-size-body); line-height:var(--line-height-body); }
+.workshop-message.is-success { border:1px solid #cbe4d5; background:#eff8f2; color:#285d3c; }
+.workshop-message.is-error { border:1px solid #efd0d3; background:#fff3f4; color:#913d47; }
+.workshop-admin-shell { width:min(1200px,calc(100% - 32px)); margin:36px auto; display:grid; gap:18px; }
+.workshop-admin-header { padding:4px 2px; }
+.workshop-admin-header > a { color:#536b86; font-size:12px; }
+.workshop-admin-header .eyebrow { margin:18px 0 5px; color:#8592a3; font-size:10px; }
+.workshop-admin-header h1 { margin:0; color:#213c5c; font-size:clamp(24px,3vw,32px); }
+.workshop-admin-header > p:last-child { margin:8px 0 0; color:#758395; font-size:13px; }
+.workshop-admin-form,.workshop-admin-list { padding:clamp(16px,3vw,26px); border-radius:14px; }
+.workshop-admin-form h2,.workshop-admin-list h2 { margin:0 0 17px; color:#213c5c; font-size:17px; }
+.workshop-admin-form form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.workshop-admin-form label { display:grid; gap:6px; color:#586b83; font-size:11px; }
+.workshop-admin-form input,.workshop-admin-form select,.workshop-admin-form textarea,.workshop-admin-status select { width:100%; min-height:38px; border:1px solid #d8e0e9; border-radius:8px; padding:8px 10px; background:#fff; color:#263c56; font:inherit; font-size:12px; }
+.workshop-admin-form textarea { resize:vertical; }
+.workshop-admin-form .workshop-admin-wide { grid-column:1/-1; }
+.workshop-admin-table-wrap { overflow-x:auto; }
+.workshop-admin-table-wrap table { width:100%; border-collapse:collapse; color:#435a74; font-size:11px; }
+.workshop-admin-table-wrap th,.workshop-admin-table-wrap td { padding:10px; border-bottom:1px solid #e8edf2; text-align:left; vertical-align:top; }
+.workshop-admin-table-wrap th { color:#697b91; font-size:10px; white-space:nowrap; }
+.workshop-admin-table-wrap td small { display:block; margin-top:4px; color:#8391a3; }
+.workshop-admin-table-wrap a { color:#8d303a; font-weight:600; white-space:nowrap; }
+.workshop-admin-status { display:flex; gap:7px; align-items:center; min-width:190px; }
+.workshop-admin-status select { min-width:100px; }
+.workshop-export { display:inline-flex; align-items:center; text-decoration:none; }
+@media(max-width:560px) { .workshop-card { grid-template-columns:52px minmax(0,1fr); gap:12px; padding:16px; }.workshop-card-month { width:52px; min-height:54px; }.workshop-card-content dl,.workshop-detail-facts,.workshop-student-summary dl { grid-template-columns:1fr; gap:10px; }.workshop-filters { align-items:stretch; flex-direction:column; }.workshop-filters select { width:100%; }.workshop-detail-shell { margin:24px auto; }.workshop-overview { gap:8px; }.workshop-overview > div { display:grid; gap:3px; padding:10px; font-size:var(--font-size-small); }.workshop-overview strong { font-size:var(--font-size-card-title); }.workshop-month > summary { padding:14px; font-size:var(--font-size-card-title); }.workshop-admin-form form { grid-template-columns:1fr; }.workshop-admin-form .workshop-admin-wide { grid-column:auto; } }

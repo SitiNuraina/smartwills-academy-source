@@ -1,0 +1,8 @@
+.pending-backdrop { min-height:100vh; display:grid; place-items:center; padding:24px; background:#182a3e66; }
+.pending-dialog { width:min(100%,480px); padding:36px; border-radius:22px; background:#fff; text-align:center; box-shadow:0 24px 80px #172d4233; }
+.pending-icon { display:block; font-size:34px; margin-bottom:18px; }
+.pending-dialog h1 { font-size:26px; margin:0 0 16px; color:#1a2c3e; }
+.pending-dialog p { color:#627387; line-height:1.65; margin-bottom:24px; }
+.pending-dialog .btn-primary { display:inline-flex; }
+.pending-dialog form { margin-top:20px; }
+.pending-dialog button { border:0; background:transparent; color:#627387; cursor:pointer; font:inherit; text-decoration:underline; }

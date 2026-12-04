@@ -1,0 +1,3 @@
+UPDATE courses
+SET benefits = '{"title":"Why Join Certified SmartPlanner Singapore?","items":[{"title":"Go Cross-Border","descriptions":["Serve clients across Singapore, Malaysia, Hong Kong and beyond, and grow your practice beyond one market."]},{"title":"Certified. Expert-Led. Flexible.","descriptions":["Earn a professional certification and learn from experienced trainers, lawyers and trustees, through online learning that fits around your schedule."]},{"title":"Free Bonuses Worth Having","descriptions":["A Will Package worth SGD 495, to use for yourself or offer to your clients.","A Basic Estate Planning Tool to get you started right away."]}]}'
+WHERE code = 'CSPS' AND benefits IS NULL;

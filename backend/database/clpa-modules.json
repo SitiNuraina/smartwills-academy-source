@@ -1,0 +1,98 @@
+[
+  {
+    "position": 1,
+    "course_code": "TGS-2024046846",
+    "title": "PRACTICAL INSURANCE PLANNING – PIP1",
+    "overview": "PIP1 is the first of two courses that deal with insurance planning for families of various wealth levels and planning situations.",
+    "course_covers": [
+      "KEY CONCEPTS – Insurable interest and ownership. Regenerate funds for future generations.",
+      "DISTRIBUTION OPTIONS – Comparing estate, nomination and assignment versus staggering proceeds.",
+      "PLANNING SITUATIONS – Blended families, special needs, divorce, forever singles and many case studies.",
+      "HNW INSURANCE – Variable Universal Life (VUL), Private Placement Life Insurance (PPLI)."
+    ],
+    "content": [
+      {"title": "Part 1 – Review of Key Insurance Concepts", "lessons": ["Insurable Interest", "Ownership of Policies"]},
+      {"title": "Part 2 – Distribution Options", "lessons": ["Lump sum v staggered", "Using Estate", "Using Nomination", "Using Assignment", "Using Trust"]},
+      {"title": "Part 3 – Planning Situations", "lessons": ["Blended Family", "Divorce", "Special Needs", "Special Individuals"]}
+    ],
+    "duration": "To be confirmed",
+    "fee": 300,
+    "currency": "SGD",
+    "instructor": "Mr Keon",
+    "external_url": "https://riversidetraining.sg/courses/pratical-insurance-planning-pip1-2/"
+  },
+  {
+    "position": 2,
+    "course_code": "TGS-2024047724",
+    "title": "PRACTICAL TRUST PLANNING – PTP1",
+    "overview": "This course provides financial planners with a foundational understanding of Trust planning needs for families.",
+    "course_covers": [
+      "COMMONLY USED BY SINGAPORE FAMILIES – Testamentary Trusts, Standby Trusts and Insurance Trusts.",
+      "COMMONLY USED BY HNW & FOREIGNERS – Active Trusts, Private Trust Companies.",
+      "COMMONLY USED BY UHNW & FAMILY BUSINESSES – Family Offices."
+    ],
+    "content": [
+      {"title": "Introduction", "lessons": ["What is a Trust?", "Who can set up a trust in Singapore?"]},
+      {"title": "Testamentary Trusts", "lessons": ["Case Studies", "Planning for Young Mass Affluent Family"]},
+      {"title": "Insurance Trusts", "lessons": ["What is a Living Trust?", "Case Studies", "Planning for HNW / Foreigner / Business Owner"]},
+      {"title": "Standby Trusts", "lessons": ["Case Studies"]},
+      {"title": "Active Trusts", "lessons": ["What is an Active Living Trust?", "Case Studies"]},
+      {"title": "Private Trust Companies (PTC)", "lessons": ["Evolution of a Family Business", "Case Studies"]},
+      {"title": "Family Office", "lessons": ["What is a Family Office?", "SFO & MFO", "Family Business Constitution"]}
+    ],
+    "duration": "To be confirmed",
+    "fee": 300,
+    "currency": "SGD",
+    "instructor": "Mr Keon",
+    "external_url": "https://riversidetraining.sg/courses/practical-trust-planning-module-1-ptp1-2-2/"
+  },
+  {
+    "position": 3,
+    "course_code": "TGS-2024045411",
+    "title": "MODERN ESTATE PLANNING – MEP1",
+    "overview": "This course provides attendees with a foundational understanding of the estate planning needs of the modern individual who today is wealthier and lives longer than ever before, well-travelled and likely to own his own business at some point in time.",
+    "course_covers": [
+      "WILLS – Singapore Wills for locals and foreigners.",
+      "LPA FORM 1 & 2 – Use Form 1 for basic situations. Use Form 2 to customise your wishes such as for business owners or you have.",
+      "PROFESSIONAL DONEESHIP – Appoint independent parties to act as your donee if you lose mental capacity.",
+      "PROFESSIONAL DEPUTYSHIP – Appoint independent parties to act as your deputy if you have lost mental capacity."
+    ],
+    "content": [
+      {"title": "Wills for Locals", "lessons": ["What is a Will?", "Persons in a Will", "Non-Probate Assets", "Probate Assets"]},
+      {"title": "Wills for Foreigners", "lessons": ["StandAlone Planning"]},
+      {"title": "Lasting Power of Attorney (LPA) Form 1", "lessons": ["What is an LPA?", "Choosing your Donees", "Choosing your Certificate Issuer"]},
+      {"title": "Lasting Power of Attorney (LPA) Form 2", "lessons": ["Form 1 vs Form 2", "Who needs LPA Form 2?"]},
+      {"title": "Professional Doneeship", "lessons": ["Introduction to the Professional Deputies and Donees (PDD) Scheme", "Appointing a Professional Donee", "Case Studies"]},
+      {"title": "Professional Deputyship", "lessons": ["Appointing a Professional Deputy", "Case Studies"]}
+    ],
+    "duration": "To be confirmed",
+    "fee": 300,
+    "currency": "SGD",
+    "instructor": "Mr Keon",
+    "external_url": "https://riversidetraining.sg/courses/modern-estate-planning-module-1-mep1-2/"
+  },
+  {
+    "position": 4,
+    "course_code": "TGS-2024047965",
+    "title": "SME Situations & Family Offices - BIZ1",
+    "overview": "BIZ1 is the first of two courses that deal with the business succession of SMEs.",
+    "course_covers": [
+      "STARTING & RUNNING A COMPANY – Constitution, Shareholder and Director rights, powers and duties, personal guarantees.",
+      "PROTECTING THE COMPANY – With business and keyperson insurance.",
+      "PROTECTING THE SHAREHOLDERS – With Buy-Sell Agreements.",
+      "PROTECTING THE FAMILY BUSINESS – Family constitution and family offices."
+    ],
+    "content": [
+      {"title": "Starting & Running a Business in Singapore", "lessons": ["What is an SME?", "The Constitution", "Shareholders vs Directors", "Running the Company", "Loans and Personal Guarantees", "Understanding Company Liabilities"]},
+      {"title": "Family Office – Set up and Tax", "lessons": ["Introducing Family Offices", "Setting up a Single Family Office (SFO)"]},
+      {"title": "Protecting the Business", "lessons": ["Keyperson Insurance"]},
+      {"title": "Protecting Shareholders", "lessons": ["Buy-Sell Agreements"]},
+      {"title": "Case Studies", "lessons": ["Case Studies"]}
+    ],
+    "duration": "To be confirmed",
+    "fee": 300,
+    "currency": "SGD",
+    "instructor": "Mr Keon",
+    "external_url": "https://riversidetraining.sg/courses/starting-protecting-the-business-biz1-2/"
+  }
+]

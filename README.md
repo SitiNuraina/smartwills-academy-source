@@ -1,0 +1,117 @@
+# SmartWills Academy
+
+A PHP and MySQL learning platform for browsing courses, enrolling, completing lessons, taking assessments, and earning certificates. PHP renders the pages and enforces account, enrolment, progress, assessment, and certificate rules. JavaScript adds interactive behavior to the learning dashboard, course player, and checkout.
+
+## Features
+
+- Published course catalog with modules, lessons, instructors, and prerequisites
+- Student sign-in and session-based access
+- Local, Google, and Facebook account sign-in
+- Free and paid course enrolment, including a **demo-only** checkout
+- Ordered lesson completion and saved learner progress
+- Server-graded assessments with answer explanations shown after submission, and certification records
+- CSPS assessments randomly select 50 questions from a 60-question pool and require 80% to pass
+- Downloadable PDF certificates
+
+## Requirements
+
+- PHP 8.1 or later
+- MySQL or MariaDB with PDO MySQL enabled
+- Apache, such as the version bundled with XAMPP
+- Node.js for the JavaScript dashboard test
+
+## Local setup (XAMPP)
+
+1. Start Apache and MySQL from the XAMPP Control Panel.
+2. Create an empty database named `smartwills_academy` in phpMyAdmin.
+3. Copy `backend/config.example.php` to `backend/config.local.php`. Set the host, port, database name, username, and password to match your local MySQL installation. Do not commit `config.local.php`.
+   To enable Google or Facebook sign-in, create OAuth apps with each provider and set the matching client/app ID, secret, and exact callback URL in `backend/config.local.php`. For this XAMPP project the callback URL is `http://localhost/smartwills%20academy/oauth-callback.php`; use the HTTPS URL for production and register that exact URL with each provider. The OAuth buttons appear only for providers with credentials configured.
+4. From the project root, generate the complete SQL handoff:
+
+   ```sh
+   php backend/bin/build-complete-sql.php
+   ```
+
+   The script checks the bundled schema and data, then writes `backend/database/smartwills-academy-complete.sql`.
+5. In phpMyAdmin, select the **empty** `smartwills_academy` database and import `backend/database/smartwills-academy-complete.sql`.
+6. Open the project in your browser. With the default XAMPP `htdocs` folder and this project directory name, the URL is:
+
+   ```text
+   http://localhost/smartwills%20academy/
+   ```
+
+The complete SQL handoff creates the tables and imports the bundled course and demo data. Import it only once into an empty database. It includes demo-user records; create a separate account for your own testing rather than relying on shared demo credentials.
+
+For an existing local database, run `php backend/bin/setup.php` after updating the project to apply schema updates, seed CSPS benefits and CSPM content cards, refresh the CSPS 60-question assessment pool with its 80% pass rate, and map the CSPS course to its 12 lesson videos in `assets/video/csps/`.
+
+The setup also migrates `class_sessions` to support multiple entries per month and refreshes the CSPS 2027 workshop schedule from `data/class-sessions.sql`. For a development or staging database, the schedule can be refreshed alone with `php backend/bin/update-csps-workshop-schedule.php`.
+
+To apply only the workshop session/registration migrations and idempotently seed the 2027 CSPS schedule, run `php backend/bin/setup-workshops.php`. Admins manage sessions and registrations at `admin/workshops.php`; the public monthly schedule is at `workshops.php`.
+
+To create a student account from the project root, run:
+
+```sh
+php backend/bin/create-user.php
+```
+
+Choose the `student` role. The script prompts for a name, email, and unique password. Password input is visible in the terminal.
+
+## Learner flow
+
+1. Browse published courses and review course details and prerequisites.
+2. Select a paid course. New learners create an account and complete the demo checkout on the same page; existing learners sign in before checkout. Free courses enrol directly after sign-in.
+3. After a successful demo checkout, new learners sign in and open **My Learning** to view their enrolments and saved progress.
+4. Complete lessons in order, then submit the course assessment.
+5. Passing a certification course makes its certificate available to view or download.
+
+The backend remains authoritative: it validates CSRF tokens, checks enrolment and prerequisites, saves progress, grades assessments, and issues certificates.
+
+New accounts store their original registration method in `users.signup_method` (`local`, `google`, or `facebook`). OAuth identities are matched by the provider's stable account ID, stored in `users.oauth_subject`; an OAuth login will not silently attach itself to an existing account with the same email. Existing databases are migrated automatically by the application/setup command.
+
+## Tests
+
+PHP tests require a working database connection in `backend/config.local.php`. Use a local development or disposable test database; tests may create and remove fixture records.
+
+```sh
+php tests/assessment-rules.php
+node tests/assessment-feedback.mjs
+php tests/database-catalog.php
+php tests/learning-storage.php
+php tests/demo-payments.php
+php tests/csps-entry.php
+php tests/intakes.php
+node tests/my-learning-state.mjs
+```
+
+`tests/http-flow.php` additionally requires Apache to be running with the project available at `http://127.0.0.1/smartwills%20academy/`.
+
+## Important: demo checkout
+
+Checkout simulation for non-CSPS courses records a demo payment and enrols the learner; it does **not** contact a payment provider or charge a card. CSPS uses the configured MySmartWills gateway path below. Do not enter real payment details into the non-CSPS simulation or present it as production payment processing.
+
+Before deploying for real learners, configure production database credentials outside version control, remove or replace demo-user records, use HTTPS, and integrate a payment provider with server-side transaction verification.
+# CSPS demo access
+
+CSPS remains on the configured MySmartWills checkout for ordinary accounts. Its
+pending checkout grants no learning access; `backend/bin/confirm-external-payment.php`
+must be run by an operator only after verifying the actual gateway payment.
+
+Demo access is off by default. It can only run when `backend/config.local.php`
+sets both `'environment' => 'development'` (or `'staging'`) and `'demo_mode' => true`.
+The production environment explicitly rejects the bypass even if `demo_mode` is
+mistakenly enabled. Never configure the production database with the demo flag.
+
+Create/verify the `demo@smartwills.com` student account through the normal
+operator account process, then run `php backend/bin/grant-csps-demo.php` from
+the project root. The privilege is stored in `users.demo_privileged`; it cannot
+be claimed by registering the same email. CSPS demo enrolments are stored with
+`enrollments.access_type='demo'`, do not create payment rows or gateway refs,
+and only refer to CSPS. Demo certificates use `DEMO-TEST-` references and are
+marked in the certificate page and PDF. Schema changes are additive and retain
+existing enrollments and payment data.
+
+The CSPS demo enrollment receives an automatic 24-hour learning session. The
+backend stores UTC start, expiry, and last-reset timestamps in
+`academy_demo_course_sessions`. On the next CSPS access after expiry, only that
+demo enrollment's lesson progress, assessment attempts, and marked demo
+certificates are cleared atomically. The account and enrollment remain.

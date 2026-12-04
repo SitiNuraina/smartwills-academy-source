@@ -1,0 +1,2 @@
+# Keep database exports available locally while blocking all HTTP access.
+Require all denied

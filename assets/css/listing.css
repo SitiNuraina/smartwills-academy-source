@@ -1735,6 +1735,15 @@
 .catalog-free { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .catalog-card.course-card { background: #fff; border: 1px solid #dfe5ed; border-radius: 16px; padding: 12px; gap: 0; }
 .catalog-card .course-cover { border-radius: 10px; aspect-ratio: 16 / 9; }
+
+.catalog-card .course-cover-csps-i {
+    overflow: hidden;
+}
+
+.catalog-card .course-cover-csps-i > img {
+    transform: scale(1.15);
+    transform-origin: right top;
+}
 .catalog-card .course-body.card-body { padding: 16px 4px 8px; }
 .catalog-card .course-body h2 { margin: 0 0 8px; font-size: 19px; line-height: 1.4; }
 .catalog-card .course-price { border: 0; padding: 8px 0 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: left; }

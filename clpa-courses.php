@@ -3,6 +3,12 @@ require_once __DIR__ . '/course/catalog.php';
 
 $clpaModules = array_values(array_filter($courses, 'isClpaModule'));
 usort($clpaModules, static fn(array $a, array $b): int => (int) $a['position'] <=> (int) $b['position']);
+$clpaModuleCovers = [
+    'TGS-2024046846' => 'assets/image/clpa_m1_PIP1.png',
+    'TGS-2024047724' => 'assets/image/clpa_m1_PTP1.jpg',
+    'TGS-2024045411' => 'assets/image/clapa_m1_MEP1.jpg',
+    'TGS-2024047965' => 'assets/image/clpa_m1_BIZ1.jpg',
+];
 ?>
 <!doctype html>
 <html lang="en">
@@ -15,6 +21,7 @@ usort($clpaModules, static fn(array $a, array $b): int => (int) $a['position'] <
     <link rel="stylesheet" href="assets/css/home.css">
     <link rel="stylesheet" href="assets/css/clpa.css?v=<?= filemtime(__DIR__ . '/assets/css/clpa.css') ?>">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/footer.css?v=<?= filemtime(__DIR__ . '/assets/css/footer.css') ?>">
 <link rel="stylesheet" href="assets/css/typography.css?v=1">
 </head>
 <body class="academy-page">
@@ -31,9 +38,10 @@ usort($clpaModules, static fn(array $a, array $b): int => (int) $a['position'] <
             <?php if (count($clpaModules) === 4): ?>
             <section class="clpa-module-grid" aria-label="CLPA courses">
                 <?php foreach ($clpaModules as $index => $module): ?>
+                <?php $cover = $clpaModuleCovers[$module['code']] ?? $module['cover']; ?>
                 <article class="clpa-module-card">
                     <div class="clpa-module-image">
-                        <?php if (hasImage($module['cover'])): ?><img src="<?= escapeHtml($module['cover']) ?>" alt="<?= escapeHtml($module['title']) ?>" loading="lazy"><?php else: ?><span>CLPA · <?= $index + 1 ?></span><?php endif; ?>
+                        <?php if (hasImage($cover)): ?><img src="<?= escapeHtml($cover) ?>" alt="<?= escapeHtml($module['title']) ?>" loading="lazy"><?php else: ?><span>CLPA · <?= $index + 1 ?></span><?php endif; ?>
                     </div>
                     <div class="clpa-module-copy">
                         <p class="clpa-module-number"><?= escapeHtml($module['code']) ?></p>

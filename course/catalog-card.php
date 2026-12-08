@@ -2,6 +2,15 @@
 if (!isset($course) || !is_array($course)) return;
 
 $courseId = (int) $course['id'];
+$cover = match ($course['code'] ?? '') {
+    'CSPS' => 'assets/image/csps-catalog-topic.jpg',
+    'CSPS-I' => 'assets/image/csps-i-catalog-adviser.jpg',
+    'CSPM' => 'assets/image/cspm-catalog-crop.jpg',
+    'CSPM-I' => 'assets/image/cspm-i-catalog-overhead.jpg',
+    'CLPA' => 'assets/image/clpa-catalog-topic.jpg',
+    'HELP' => 'assets/image/help-catalog-topic.jpg',
+    default => $course['cover'],
+};
 $isClpaProgramme = ($course['code'] ?? '') === 'CLPA';
 $catalogCategory = ($course['code'] ?? '') === 'HELP' ? 'Certification' : $course['category'];
 $details = courseDetails($course);
@@ -14,8 +23,10 @@ $enrollmentStatus = $passed ? 'Completed' : ($enrolled ? 'Enrolled' : 'Not enrol
 $enrollmentStatusClass = $passed ? 'is-completed' : ($enrolled ? 'is-enrolled' : 'is-not-enrolled');
 ?>
 <article class="card course-card catalog-card" <?= isset($catalogRegion) && $catalogRegion !== 'all' && $course['region'] !== $catalogRegion ? 'hidden' : '' ?> data-region="<?= escapeHtml($course['region']) ?>" data-category="<?= escapeHtml($catalogCategory) ?>" data-search="<?= escapeHtml($course['title'] . ' ' . $course['description'] . ' ' . implode(' ', array_column($course['trainers'], 'name'))) ?>">
-    <div class="course-cover">
-        <?php if (hasImage($course['cover'])): ?><img src="<?= escapeHtml($course['cover']) ?>" alt="<?= escapeHtml($course['title']) ?> cover" loading="lazy"><?php else: ?><span><?= escapeHtml($course['code']) ?></span><?php endif; ?>
+    <div class="course-cover<?= ($course['code'] ?? '') === 'CSPS-I' ? ' course-cover-csps-i' : '' ?>">
+        <?php if (hasImage($cover)): ?>
+            <img src="<?= escapeHtml($cover) ?>" alt="<?= escapeHtml($course['title']) ?> cover" loading="lazy">
+        <?php else: ?><span><?= escapeHtml($course['code']) ?></span><?php endif; ?>
     </div>
     <div class="card-body course-body">
         <h2><?= escapeHtml($course['title']) ?></h2>

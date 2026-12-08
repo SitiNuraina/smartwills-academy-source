@@ -33,7 +33,6 @@ $clpaModuleCovers = [
                 <p class="clpa-eyebrow">ONE PROGRAMME · FOUR INDIVIDUAL COURSES</p>
                 <h1>Certified Legacy Planning Associate (CLPA)</h1>
                 <p>Register and pay separately for each course. You can choose the courses you want to take.</p>
-                <a class="btn-primary clpa-brochure-download" href="assets/Brochure/CLPA-Brochure.pdf" target="_blank" rel="noopener" aria-label="View the CLPA brochure in a new tab">Brochure</a>
             </header>
             <?php if (count($clpaModules) === 4): ?>
             <section class="clpa-module-grid" aria-label="CLPA courses">

@@ -4,36 +4,36 @@
       "title": "Practical Will Planning",
       "description": "Learn the essentials of a valid will, drafting a basic will, assets outside a will, and wills for foreigners.",
       "lessons": [
-        { "title": "Part 1: What is a valid Will?", "video": "assets/video/csps/module-1/1. What is a Valid Will.mp4" },
-        { "title": "Part 2: Case Study: Write a basic Will", "video": "assets/video/csps/module-1/2. Case Study_Write a Basic Will.mp4" },
-        { "title": "Part 3: Assets Not Affected by Will", "video": "assets/video/csps/module-1/3. Assets Not Affected by Will.mp4" },
-        { "title": "Part 4: Wills for Foreigners", "video": "assets/video/csps/module-1/4. Wills For Foreigners.mp4" }
+        { "title": "Part 1: What is a valid Will?", "video": "assets/video/MODULE 1/1. What is a Valid Will.mp4" },
+        { "title": "Part 2: Case Study: Write a basic Will", "video": "assets/video/MODULE 1/2. Case Study_Write a Basic Will.mp4" },
+        { "title": "Part 3: Assets Not Affected by Will", "video": "assets/video/MODULE 1/3. Assets Not Affected by Will.mp4" },
+        { "title": "Part 4: Wills for Foreigners", "video": "assets/video/MODULE 1/4. Wills For Foreigners.mp4" }
       ]
     },
     {
       "title": "Practical Trust Planning",
       "description": "Explore testamentary trusts and living trusts.",
       "lessons": [
-        { "title": "Part 1: Testamentary Trust", "video": "assets/video/csps/module-2/MODULE 2/1. Testamentary Trust.mp4" },
-        { "title": "Part 2: Living Trust", "video": "assets/video/csps/module-2/MODULE 2/2. Living Trust.mp4" }
+        { "title": "Part 1: Testamentary Trust", "video": "assets/video/MODULE 2/1. Testamentary Trust.mp4" },
+        { "title": "Part 2: Living Trust", "video": "assets/video/MODULE 2/2. Living Trust.mp4" }
       ]
     },
     {
       "title": "Wills in Action: Probate and LPA",
       "description": "Understand Lasting Power of Attorney, probate, and letters of administration.",
       "lessons": [
-        { "title": "Part 1: LPA (Lasting Power of Attorney)", "video": "assets/video/csps/module-3/MODULE 3/1. LPA.mp4" },
-        { "title": "Part 2: Probate and Letters of Administration", "video": "assets/video/csps/module-3/MODULE 3/2. Probate.mp4" }
+        { "title": "Part 1: LPA (Lasting Power of Attorney)", "video": "assets/video/MODULE 3/1. LPA.mp4" },
+        { "title": "Part 2: Probate and Letters of Administration", "video": "assets/video/MODULE 3/2. Probate.mp4" }
       ]
     },
     {
       "title": "Leveraging FinTech in Estate Planning",
       "description": "Explore SmartWills services, the planner portal, a live demo, and how to choose a plan.",
       "lessons": [
-        { "title": "Part 1: SmartWills Products & Services", "video": "assets/video/csps/module-4/MODULE 4/1. SmartWills Products and Services.mp4" },
-        { "title": "Part 2: Portal Introduction", "video": "assets/video/csps/module-4/MODULE 4/2. Portal Introduction.mp4" },
-        { "title": "Part 3: Portal Live Demo", "video": "assets/video/csps/module-4/MODULE 4/3 Portal Demo.mp4" },
-        { "title": "Part 4: How to choose a right Plan?", "video": "assets/video/csps/module-4/MODULE 4/4. How to Choose a Right Plan.mp4" }
+        { "title": "Part 1: SmartWills Products & Services", "video": "assets/video/MODULE 4/1. SmartWills Products and Services.mp4" },
+        { "title": "Part 2: Portal Introduction", "video": "assets/video/MODULE 4/2. Portal Introduction.mp4" },
+        { "title": "Part 3: Portal Live Demo", "video": "assets/video/MODULE 4/3 Portal Demo.mp4" },
+        { "title": "Part 4: How to choose a right Plan?", "video": "assets/video/MODULE 4/4. How to Choose a Right Plan.mp4" }
       ]
     }
   ]

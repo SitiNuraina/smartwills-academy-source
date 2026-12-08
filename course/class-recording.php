@@ -62,14 +62,33 @@ if ($databaseSchedule2027) {
     $myRegistrations = array_column($myRegistrationQuery->fetchAll(), 'status', 'class_session_id');
     $workshopFilter = (string) ($_GET['workshop_type'] ?? 'all');
     $workshopMonth = (int) ($_GET['workshop_month'] ?? 0);
+    if ($workshopMonth < 0 || $workshopMonth > 12) $workshopMonth = 0;
+    $showWorkshopFilters = $cspsWorkshopSchedule;
+    $isPublicWorkshopSchedule = !empty($showPublicWorkshopFilters);
+    $workshopFilterAction = $isPublicWorkshopSchedule
+        ? 'workshops.php'
+        : 'course-player.php';
+    $workshopResetUrl = $isPublicWorkshopSchedule
+        ? 'workshops.php'
+        : 'course-player.php?id=' . (int) ($id ?? 0) . '&view=classes';
+    $workshopSearch = $showWorkshopFilters ? trim((string) ($_GET['workshop_search'] ?? '')) : '';
+    $workshopTrainer = $showWorkshopFilters ? trim((string) ($_GET['workshop_trainer'] ?? '')) : '';
+    $availableWorkshopTrainers = array_values(array_unique(array_filter(
+        array_map(static fn(array $event): string => trim((string) ($event['trainer_name'] ?? '')), $classEventRows),
+        static fn(string $trainer): bool => $trainer !== ''
+    )));
+    sort($availableWorkshopTrainers, SORT_NATURAL | SORT_FLAG_CASE);
+    if (!in_array($workshopTrainer, $availableWorkshopTrainers, true)) $workshopTrainer = '';
     if (!in_array($workshopFilter, ['all', 'exclusive', 'basic', 'physical', 'online'], true)) $workshopFilter = 'all';
-    $visibleEvents = array_values(array_filter($classEventRows, static function (array $event) use ($workshopFilter, $workshopMonth): bool {
-        $basic = ($event['category'] ?? '') === 'basic' || $event['topic'] === 'Basic Will knowledge and Portal Training';
-        $physical = $event['session_format'] === 'Physical';
-        $matchesType = match ($workshopFilter) {
-            'exclusive' => !$basic, 'basic' => $basic, 'physical' => $physical, 'online' => !$physical, default => true,
-        };
-        return $matchesType && ($workshopMonth === 0 || (int) $event['session_month'] === $workshopMonth);
+    $visibleEvents = array_values(array_filter($classEventRows, static function (array $event) use ($workshopFilter, $workshopMonth, $showWorkshopFilters, $workshopSearch, $workshopTrainer): bool {
+        $matchesType = workshopMatchesType($event, $workshopFilter);
+        $matchesSearch = !$showWorkshopFilters || $workshopSearch === ''
+            || stripos((string) $event['topic'], $workshopSearch) !== false
+            || stripos((string) $event['trainer_name'], $workshopSearch) !== false;
+        $matchesTrainer = !$showWorkshopFilters || $workshopTrainer === ''
+            || (string) $event['trainer_name'] === $workshopTrainer;
+        return $matchesType && ($workshopMonth === 0 || (int) $event['session_month'] === $workshopMonth)
+            && $matchesSearch && $matchesTrainer;
     }));
     $eventsByMonth = [];
     foreach ($visibleEvents as $event) $eventsByMonth[(int) $event['session_month']][] = $event;
@@ -78,6 +97,23 @@ if ($databaseSchedule2027) {
     if (!isset($eventsByMonth[$defaultOpenMonth])) $defaultOpenMonth = (int) (array_key_first($eventsByMonth) ?? 1);
     if ($workshopMonth > 0) $defaultOpenMonth = $workshopMonth;
     ?>
+    <?php if ($showWorkshopFilters): ?>
+    <form class="class-recording-filters" method="get" action="<?= escapeHtml($workshopFilterAction) ?>">
+        <?php if (!$isPublicWorkshopSchedule): ?><input type="hidden" name="id" value="<?= (int) ($id ?? 0) ?>"><input type="hidden" name="view" value="classes"><?php endif; ?>
+        <label class="class-filter-search">
+            <span class="class-filter-visually-hidden">Search workshop or trainer</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input type="search" name="workshop_search" value="<?= escapeHtml($workshopSearch) ?>" placeholder="Search workshop or trainer...">
+        </label>
+        <div class="class-filter-options">
+            <label><span class="class-filter-visually-hidden">Filter by month</span><select name="workshop_month"><option value="0">All Months</option><?php foreach ($months as $monthIndex => $monthName): ?><option value="<?= $monthIndex + 1 ?>" <?= $workshopMonth === $monthIndex + 1 ? 'selected' : '' ?>><?= escapeHtml(date('F', mktime(0, 0, 0, $monthIndex + 1, 1))) ?></option><?php endforeach; ?></select></label>
+            <label><span class="class-filter-visually-hidden">Filter by trainer</span><select name="workshop_trainer"><option value="">All Trainers</option><?php foreach ($availableWorkshopTrainers as $trainer): ?><option value="<?= escapeHtml($trainer) ?>" <?= $workshopTrainer === $trainer ? 'selected' : '' ?>><?= escapeHtml($trainer) ?></option><?php endforeach; ?></select></label>
+            <label><span class="class-filter-visually-hidden">Filter by workshop type</span><select name="workshop_type"><option value="all" <?= $workshopFilter === 'all' ? 'selected' : '' ?>>All Workshops</option><option value="exclusive" <?= $workshopFilter === 'exclusive' ? 'selected' : '' ?>>Regular SmartPlanner</option><option value="basic" <?= $workshopFilter === 'basic' ? 'selected' : '' ?>>Basic Online</option><option value="physical" <?= $workshopFilter === 'physical' ? 'selected' : '' ?>>Physical SmartPlanner</option></select></label>
+            <input type="hidden" name="workshop_year" value="<?= $selectedWorkshopYear ?>">
+            <a class="class-filter-reset" href="<?= escapeHtml($workshopResetUrl) ?>">Reset</a>
+        </div>
+    </form>
+    <?php endif; ?>
     <div class="workshop-month-list">
         <?php foreach ($eventsByMonth as $monthNumber => $monthEvents): ?>
         <details class="workshop-month" <?= (int) $monthNumber === $defaultOpenMonth ? 'open' : '' ?>><summary><span><?= escapeHtml(date('F', mktime(0, 0, 0, (int) $monthNumber, 1))) ?> <?= $selectedWorkshopYear ?></span><span class="workshop-month-count"><?= count($monthEvents) ?> workshop<?= count($monthEvents) === 1 ? '' : 's' ?></span></summary>

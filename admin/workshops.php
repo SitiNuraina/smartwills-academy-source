@@ -356,17 +356,11 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Workshop Management | SmartWills Academy Admin</title>
-    <link rel="stylesheet" href="../assets/css/admin-workshops.css">
+    <link rel="stylesheet" href="../assets/css/admin-workshops.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-workshops.css') ?>">
+    <link rel="stylesheet" href="../assets/css/admin-sidebar.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-sidebar.css') ?>">
 </head>
 <body>
-<aside class="admin-sidebar">
-    <a class="brand" href="../home.php"><img src="../assets/image/academy-logo.png" alt=""><span><strong>SMARTWILLS RT ACADEMY</strong><small>Admin Panel</small></span></a>
-    <nav aria-label="Admin navigation">
-        <a class="nav-link" href="course-management.php">▣ <span>Course Management</span></a>
-        <a class="nav-link active" href="workshops.php">▦ <span>Workshop Management</span></a>
-    </nav>
-    <?php if ($isAuthenticatedAdmin): ?><div class="sidebar-bottom"><form method="post" action="../login.php"><input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><button class="logout-button" type="submit" name="action" value="logout">↪ <span>Logout</span></button></form></div><?php endif; ?>
-</aside>
+<?php $adminSection = 'workshops'; require __DIR__ . '/sidebar.php'; ?>
 <main class="admin-main">
     <header class="topbar"><span>SMARTWILLS RT ACADEMY &nbsp; ADMIN<?= $localDemoAccess ? ' · LOCAL DEMO' : '' ?></span><span><?= adminWorkshopEscape($adminUser['name'] ?? 'Demo Admin') ?> · Admin</span></header>
     <section class="page-content">

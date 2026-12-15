@@ -10,17 +10,6 @@
 body { margin: 0; color: var(--navy); background: var(--canvas); font: 14px/1.5 Arial, sans-serif; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
-.admin-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; width: 220px; flex-direction: column; padding: 18px 12px; background: #fff; border-right: 1px solid var(--border); }
-.brand { display: flex; min-height: 48px; align-items: center; gap: 9px; padding: 0 4px 14px; border-bottom: 1px solid var(--border); }
-.brand img { width: 34px; height: 40px; object-fit: contain; }
-.brand span { display: grid; font-size: 10px; line-height: 1.35; }
-.brand small { color: var(--muted); font-size: 10px; }
-.admin-sidebar nav { display: grid; gap: 5px; padding-top: 40px; }
-.nav-link { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 8px; color: #53677c; }
-.nav-link.active { color: var(--red); background: #fff0f1; font-weight: 700; }
-.sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 8px; }
-.logout-button { display: flex; width: 100%; align-items: center; gap: 11px; padding: 11px 10px; border: 0; background: transparent; color: #53677c; font: inherit; text-align: left; cursor: pointer; }
-.admin-main { min-height: 100vh; margin-left: 220px; }
 .topbar { display: flex; height: 56px; justify-content: space-between; align-items: center; padding: 0 30px; background: #fff; color: #78899b; font-size: 11px; }
 .page-content { max-width: 1320px; margin: 0 auto; padding: 28px 30px 60px; }
 .page-heading,.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
@@ -74,11 +63,7 @@ td small { display: block; margin-top: 3px; color: #8391a3; }
 .email-panel { background: #fbfcfe; }
 .email-panel .help { margin: -5px 0 16px; }
 
-@media (max-width: 900px) {
-    .admin-sidebar { position: static; width: auto; padding: 10px 14px; }
-    .admin-sidebar nav { grid-template-columns: repeat(2,minmax(0,1fr)); padding-top: 10px; }
-    .sidebar-bottom { margin-top: 8px; border-top: 0; padding-top: 0; }
-    .admin-main { margin-left: 0; }
+@media (max-width: 800px) {
     .topbar { height: 42px; padding: 0 16px; }
     .page-content { padding: 22px 15px 40px; }
 }

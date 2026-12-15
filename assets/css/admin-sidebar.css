@@ -1,0 +1,64 @@
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    display: flex;
+    width: 220px;
+    flex-direction: column;
+    padding: 18px 12px;
+    overflow-y: auto;
+    background: #fff;
+    border-right: 1px solid #ebdfe1;
+    color: #53464b;
+}
+.admin-sidebar .brand {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 9px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid #ebdfe1;
+    color: #281c20;
+}
+.admin-sidebar .brand img { flex: 0 0 34px; width: 34px; height: 40px; object-fit: contain; }
+.admin-sidebar .brand span { display: grid; font-size: 10px; line-height: 1.35; }
+.admin-sidebar .brand small { color: #6d5f64; font-size: 10px; }
+.admin-sidebar nav { display: grid; gap: 6px; padding: 22px 0; }
+.admin-sidebar .nav-link,
+.admin-sidebar .logout-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 9px;
+    color: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+}
+.admin-sidebar .nav-link { min-height: 42px; border-left: 3px solid transparent; border-radius: 8px; }
+.admin-sidebar .admin-nav-icon {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (min-width: 801px) {
+    .admin-sidebar .nav-link { gap: 7px; padding-inline: 7px; white-space: nowrap; }
+}
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active { background: #f9edef; color: #9e1d2a; }
+.admin-sidebar .nav-link.active { border-left-color: #9e1d2a; font-weight: 700; }
+.admin-sidebar :is(a, button):focus-visible { outline: 2px solid #9e1d2a; outline-offset: 2px; }
+.admin-sidebar .sidebar-bottom { margin-top: auto; padding-top: 8px; border-top: 1px solid #ebdfe1; }
+.admin-sidebar .logout-button { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.admin-main { min-height: 100vh; margin-left: 220px; }
+
+@media (max-width: 800px) {
+    .admin-sidebar { position: static; width: auto; padding: 10px 14px; border-right: 0; }
+    .admin-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0; }
+    .admin-sidebar .sidebar-bottom { margin-top: 0; }
+    .admin-main { margin-left: 0; }
+}

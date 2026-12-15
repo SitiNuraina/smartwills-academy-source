@@ -15,6 +15,9 @@ function academyLoginDestination(PDO $db, int $userId): string
 {
     $workshopReturn = $_SESSION['academy_workshop_return'] ?? '';
     unset($_SESSION['academy_workshop_return']);
+    $roleQuery = $db->prepare('SELECT role FROM users WHERE id = ? AND active = 1');
+    $roleQuery->execute([$userId]);
+    if ($roleQuery->fetchColumn() === 'admin') return 'admin/course-management.php';
     if (pendingCheckout($db, $userId)) return 'pending-payment.php';
     return is_string($workshopReturn) && preg_match('/\Aworkshop-registration\.php\?session=[1-9][0-9]*\z/', $workshopReturn) ? $workshopReturn : 'my-learning.php';
 }

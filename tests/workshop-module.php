@@ -77,10 +77,14 @@ try {
     workshopCheck(!workshopStudentEligible($db,$writerId,'student',$greenSession), 'SmartWriter must not qualify for GREEN.');
     workshopCheck(!workshopStudentEligible($db,$smartPlannerUsers[0],'admin',$redSession), 'Non-student roles must not register.');
     workshopCheck(workshopCapacity($redSession) === null && workshopCapacity($whiteSession) === 30 && workshopCapacity($greenSession) === 10, 'Capacity rules must be 30, unlimited and 10.');
+    workshopCheck(workshopCapacity(array_merge($whiteSession, ['capacity' => 12])) === 12, 'A workshop must honor its custom student limit.');
+    workshopCheck(workshopCapacity(array_merge($whiteSession, ['capacity' => 0])) === null, 'A custom limit of zero must mean unlimited.');
 
     $saveRegistration = $db->prepare("INSERT INTO workshop_registrations (class_session_id,user_id,status) VALUES (?,?,'confirmed')");
     for ($index = 0; $index < 30; $index++) $saveRegistration->execute([(int) $whiteSession['id'],$smartPlannerUsers[$index]]);
     workshopCheck(!workshopHasCapacity($db,(int) $whiteSession['id'],$whiteSession), 'WHITE must stop at 30 confirmed participants.');
+    workshopCheck(!workshopHasCapacity($db,(int) $whiteSession['id'],array_merge($whiteSession, ['capacity' => 12])), 'A custom limit must stop registration once reached.');
+    workshopCheck(workshopHasCapacity($db,(int) $whiteSession['id'],array_merge($whiteSession, ['capacity' => 0])), 'An explicit zero limit must allow unlimited registration.');
     for ($index = 0; $index < 10; $index++) $saveRegistration->execute([(int) $greenSession['id'],$smartPlannerUsers[$index]]);
     workshopCheck(!workshopHasCapacity($db,(int) $greenSession['id'],$greenSession), 'GREEN must stop at 10 confirmed participants.');
     for ($index = 0; $index < 31; $index++) $saveRegistration->execute([(int) $redSession['id'],$smartPlannerUsers[$index]]);

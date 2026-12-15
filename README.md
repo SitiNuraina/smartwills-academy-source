@@ -56,6 +56,26 @@ php backend/bin/create-user.php
 
 Choose the `student` role. The script prompts for a name, email, and unique password. Password input is visible in the terminal.
 
+## Admin course management
+
+Course management starts at `admin/course-management.php`; selecting **Edit course** opens the separate `admin/course-editor.php` page. The editor manages course details, modules, lessons, and lesson text. Normally, only accounts with the `admin` role can open these pages. After signing in, admin accounts are redirected to the course list automatically; other account roles keep their existing learner redirect.
+
+Lessons accept MP4 uploads in place of video URLs. Files are stored under `uploads/course-videos/`; the database stores each file's path. The limit is 4 GB per file. In XAMPP's active `php.ini`, set `upload_max_filesize=4G`, `post_max_size=4200M`, `max_execution_time=3600`, and `max_input_time=3600`, then restart Apache. Make sure the temporary upload directory and `uploads/course-videos/` have enough disk space.
+
+For a local XAMPP demo only, the course list, editor, and workshop management page support a temporary login-free mode. In the local `backend/config.local.php` only, set `'environment' => 'development'` and `'admin_demo_access' => true`. The mode is accepted only for requests from the same machine (`127.0.0.1` or `::1`) and only on these admin pages. It allows course edits, video uploads, workshop updates, and deletions against that configured local database, so use a disposable/demo database if appropriate. Sending workshop emails still requires an authenticated admin account. It does not enable the separate CSPS demo-access feature. Turn it off by setting `admin_demo_access` to `false` when the demo is over. Never enable this setting on a server or production database.
+
+Workshop administration at `admin/workshops.php` manages CSPS sessions stored in `class_sessions` and participants in `workshop_registrations`. Instructors can be selected from existing names or entered as text, capacity `0` means unlimited, and workshops with registrations cannot be deleted (cancel them to retain the registration history). Email updates go only to confirmed participants and include the session date, instructor, and Zoom link when present. Configure the `mail_*` SMTP settings in the environment's private `backend/config.local.php`; only a signed-in admin can send email, including during local demo mode.
+
+Create a separate admin account on the database configured for the environment:
+
+```sh
+php backend/bin/create-user.php
+```
+
+Enter the admin's name, email, a unique password of at least 12 characters, and choose the `admin` role. Use that email/password on the normal sign-in page. Do not reuse a learner password.
+
+The application uses the same PDO MySQL integration for local XAMPP and the deployed server. Keep each environment's `backend/config.local.php` private and set its host, port, database, username, and password to that environment's database. Run the account-creation command once per database where an admin account is needed. A course/module/lesson deletion is refused when learner progress or related records depend on it; change the course to draft when it should no longer be publicly available but its records must remain.
+
 ## Learner flow
 
 1. Browse published courses and review course details and prerequisites.

@@ -10,8 +10,10 @@ return [
     // Demo bypass is disabled unless explicitly enabled in development/staging.
     'environment' => 'production',
     'demo_mode' => false,
+    // Login-free course admin preview is restricted to development and loopback requests.
+    'admin_demo_access' => false,
 
-    // SMTP settings for password reset emails (tls = STARTTLS, ssl = implicit TLS).
+    // SMTP settings for password reset and workshop notification emails (tls = STARTTLS, ssl = implicit TLS).
     'mail_host' => 'smtp.gmail.com',
     'mail_port' => 587,
     'mail_username' => 'your-account@gmail.com',

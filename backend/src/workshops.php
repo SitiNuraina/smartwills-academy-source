@@ -23,7 +23,10 @@ function workshopMatchesType(array $session, string $filter): bool
 
 function workshopCapacity(array $session): ?int
 {
-    if (array_key_exists('capacity', $session) && $session['capacity'] !== null) return max(0, (int) $session['capacity']);
+    if (array_key_exists('capacity', $session) && $session['capacity'] !== null) {
+        $capacity = max(0, (int) $session['capacity']);
+        return $capacity === 0 ? null : $capacity;
+    }
     if (array_key_exists('capacity', $session) && $session['capacity'] === null && workshopCategory($session) === 'basic') return null;
     return match (workshopCategory($session)) {
         'basic' => null,

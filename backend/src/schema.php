@@ -122,6 +122,8 @@ function ensureClassSessionsSchema(PDO $db): void
         'description' => 'TEXT NULL AFTER eligibility',
         'status' => "ENUM('scheduled','cancelled') NOT NULL DEFAULT 'scheduled' AFTER description",
         'seed_key' => 'VARCHAR(80) NULL AFTER status',
+        'zoom_url' => 'VARCHAR(2048) NULL AFTER seed_key',
+        'recording_url' => 'VARCHAR(2048) NULL AFTER zoom_url',
     ] as $name => $definition) {
         $column = $db->query('SHOW COLUMNS FROM class_sessions LIKE ' . $db->quote($name));
         if (!$column->fetch()) $db->exec("ALTER TABLE class_sessions ADD COLUMN `{$name}` {$definition}");

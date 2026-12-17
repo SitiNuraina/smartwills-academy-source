@@ -9,6 +9,8 @@ $localDemoAccess = courseAdminLocalDemoAccessEnabled();
 $adminUser = $localDemoAccess ? currentUser() : requireRole('admin');
 $db = database();
 ensureLessonVideoColumn($db);
+ensureAssessmentAttemptSchema($db);
+ensureClassSessionsSchema($db);
 
 function courseAdminVideoName(string $videoPath): string
 {
@@ -42,6 +44,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insert = $db->prepare("INSERT INTO courses (code,title,description,status,position) VALUES (?,?,?,'draft',?)");
                 $insert->execute([$code, $title, $description !== '' ? $description : null, $position]);
                 $selectedCourseId = (int) $db->lastInsertId();
+            } elseif ($action === 'assign_instructor') {
+                if (!$courseId) throw new RuntimeException('Choose a course first.');
+                $instructorId = courseAdminId($_POST['instructor_id'] ?? 0);
+                if (!$instructorId) throw new RuntimeException('Choose an instructor.');
+                $db->beginTransaction();
+                $lock = $db->prepare('SELECT id FROM courses WHERE id=? FOR UPDATE');
+                $lock->execute([$courseId]);
+                if (!$lock->fetchColumn()) throw new RuntimeException('Course not found.');
+                $instructorCheck = $db->prepare('SELECT id FROM instructors WHERE id=?');
+                $instructorCheck->execute([$instructorId]);
+                if (!$instructorCheck->fetchColumn()) throw new RuntimeException('Instructor not found.');
+                $existing = $db->prepare('SELECT 1 FROM course_instructors WHERE course_id=? AND instructor_id=?');
+                $existing->execute([$courseId, $instructorId]);
+                if ($existing->fetchColumn()) throw new RuntimeException('This instructor is already assigned to the course.');
+                $positionQuery = $db->prepare('SELECT COALESCE(MAX(position),0)+1 FROM course_instructors WHERE course_id=?');
+                $positionQuery->execute([$courseId]);
+                $insert = $db->prepare('INSERT INTO course_instructors (course_id,instructor_id,position) VALUES (?,?,?)');
+                $insert->execute([$courseId, $instructorId, (int) $positionQuery->fetchColumn()]);
+                $db->commit();
+            } elseif ($action === 'remove_instructor') {
+                if (!$courseId) throw new RuntimeException('Choose a course first.');
+                $instructorId = courseAdminId($_POST['instructor_id'] ?? 0);
+                if (!$instructorId) throw new RuntimeException('Choose an instructor.');
+                $remove = $db->prepare('DELETE FROM course_instructors WHERE course_id=? AND instructor_id=?');
+                $remove->execute([$courseId, $instructorId]);
+                if ($remove->rowCount() === 0) throw new RuntimeException('Instructor assignment not found.');
             } elseif ($action === 'save_course') {
                 if (!$courseId) throw new RuntimeException('Choose a course to update.');
                 $code = courseAdminField('code', 50, 'Course code');
@@ -179,6 +207,10 @@ if ($selectedCourseId) {
 }
 
 $modules = [];
+$courseInstructors = [];
+$availableInstructors = [];
+$workshopCount = 0;
+$activeQuestionCount = 0;
 if ($course) {
     $moduleQuery = $db->prepare('SELECT id,title,position,description FROM modules WHERE course_id=? ORDER BY position,id');
     $moduleQuery->execute([$selectedCourseId]);
@@ -189,6 +221,18 @@ if ($course) {
         $module['lessons'] = $lessonQuery->fetchAll();
     }
     unset($module);
+    $instructorQuery = $db->prepare('SELECT i.id,i.name,i.role,ci.position FROM course_instructors ci JOIN instructors i ON i.id=ci.instructor_id WHERE ci.course_id=? ORDER BY ci.position,i.id');
+    $instructorQuery->execute([$selectedCourseId]);
+    $courseInstructors = $instructorQuery->fetchAll();
+    $availableInstructors = $db->prepare('SELECT i.id,i.name,i.role FROM instructors i WHERE NOT EXISTS (SELECT 1 FROM course_instructors ci WHERE ci.course_id=? AND ci.instructor_id=i.id) ORDER BY i.name,i.id');
+    $availableInstructors->execute([$selectedCourseId]);
+    $availableInstructors = $availableInstructors->fetchAll();
+    $workshopQuery = $db->prepare('SELECT COUNT(*) FROM class_sessions WHERE course_id=?');
+    $workshopQuery->execute([$selectedCourseId]);
+    $workshopCount = (int) $workshopQuery->fetchColumn();
+    $assessmentQuery = $db->prepare('SELECT COUNT(*) FROM assessment_questions WHERE course_id=? AND active=1');
+    $assessmentQuery->execute([$selectedCourseId]);
+    $activeQuestionCount = (int) $assessmentQuery->fetchColumn();
 }
 ?>
 <!doctype html>
@@ -196,7 +240,7 @@ if ($course) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $course ? 'Edit Course' : 'Add Course' ?> | SmartWills Academy Admin</title>
+    <title><?= $course ? 'Manage Course' : 'Add Course' ?> | SmartWills Academy Admin</title>
     <link rel="stylesheet" href="../assets/css/admin-course-management.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-course-management.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin-sidebar.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-sidebar.css') ?>">
 </head>
@@ -207,7 +251,7 @@ if ($course) {
     <section class="page-content editor-page">
         <a class="back-link" href="course-management.php">← Back to courses</a>
         <div class="page-heading editor-page-heading">
-            <div><h1><?= $course ? 'Edit course' : 'Add course' ?></h1><p><?= $course ? courseAdminEscape($course['title']) : 'Create a course, then add its modules and lessons.' ?></p></div>
+            <div><h1><?= $course ? 'Manage course' : 'Add course' ?></h1><p><?= $course ? courseAdminEscape($course['title']) : 'Create a course, then add its modules and lessons.' ?></p></div>
             <?php if ($course): ?><span class="status-badge <?= courseAdminEscape($course['status']) ?>"><?= courseAdminEscape(ucfirst($course['status'])) ?></span><?php endif; ?>
         </div>
         <?php if ($localDemoAccess): ?><p class="message demo-warning" role="note">Local demo access is active. Changes affect the configured local database.</p><?php endif; ?>
@@ -238,7 +282,43 @@ if ($course) {
                 </form>
             </section>
 
-            <section class="module-list" aria-label="Course modules">
+            <nav class="course-tools" aria-label="Course management sections">
+                <a href="#modules"><strong>Modules &amp; lessons</strong><span><?= count($modules) ?> modules</span></a>
+                <a href="#instructors"><strong>Instructors</strong><span><?= count($courseInstructors) ?> assigned</span></a>
+                <a href="workshops.php?course_id=<?= (int) $course['id'] ?>"><strong>Workshops</strong><span><?= $workshopCount ?> workshops</span></a>
+                <a href="assessments.php?course_id=<?= (int) $course['id'] ?>"><strong>Assessments</strong><span><?= $activeQuestionCount ?> active questions</span></a>
+            </nav>
+
+            <section class="panel instructor-panel" id="instructors">
+                <div class="section-heading"><h2>Instructors</h2><span><?= count($courseInstructors) ?> assigned</span></div>
+                <?php if ($courseInstructors): ?>
+                    <ul class="course-instructor-list">
+                        <?php foreach ($courseInstructors as $instructor): ?>
+                            <li>
+                                <span><strong><?= courseAdminEscape($instructor['name']) ?></strong><small><?= courseAdminEscape($instructor['role']) ?></small></span>
+                                <form method="post" onsubmit="return confirm('Remove this instructor from the course?');">
+                                    <input type="hidden" name="csrf" value="<?= courseAdminEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="remove_instructor"><input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>"><input type="hidden" name="instructor_id" value="<?= (int) $instructor['id'] ?>">
+                                    <button class="button danger outline" type="submit">Remove</button>
+                                </form>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?><p class="course-tool-empty">No instructors assigned to this course.</p><?php endif; ?>
+                <?php if ($availableInstructors): ?>
+                    <form method="post" class="assign-instructor-form">
+                        <input type="hidden" name="csrf" value="<?= courseAdminEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="assign_instructor"><input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
+                        <label for="course-instructor">Add instructor</label>
+                        <select id="course-instructor" name="instructor_id" required>
+                            <option value="">Choose an instructor</option>
+                            <?php foreach ($availableInstructors as $instructor): ?><option value="<?= (int) $instructor['id'] ?>"><?= courseAdminEscape($instructor['name']) ?></option><?php endforeach; ?>
+                        </select>
+                        <button class="button secondary" type="submit">Assign</button>
+                    </form>
+                <?php endif; ?>
+            </section>
+
+            <section class="module-list" id="modules" aria-label="Course modules">
+                <div class="editor-heading"><div><h2>Modules &amp; lessons</h2><p>Manage learning content for this course.</p></div></div>
                 <?php foreach ($modules as $module): ?>
                     <details class="panel module-panel">
                         <summary><span class="module-number"><?= str_pad((string) $module['position'], 2, '0', STR_PAD_LEFT) ?></span><strong><?= courseAdminEscape($module['title']) ?></strong><small><?= count($module['lessons']) ?> lessons</small></summary>

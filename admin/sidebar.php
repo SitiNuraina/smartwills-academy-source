@@ -2,8 +2,7 @@
 $adminNav = [
     'dashboard' => ['index.php', 'Dashboard', 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
     'courses' => ['course-management.php', 'Course Management', 'M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1c2-2 6-2 9-1V5c-3-1-7-1-9 1z M12 6v14'],
-    'workshops' => ['workshops.php', 'Workshop Management', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M7 3v4 M17 3v4 M3 10h18 M8 15h3 M14 15h2'],
-    'assessments' => ['assessments.php', 'Assessment Management', 'M9 5H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9z M8 14l2 2 5-5'],
+    'users' => ['user-management.php', 'User Management', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M23 11h-6'],
 ];
 ?>
 <aside class="admin-sidebar">

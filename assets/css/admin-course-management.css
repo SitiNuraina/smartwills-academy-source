@@ -20,16 +20,24 @@ h1 { margin-bottom: 2px; font-size: 27px; }
 .search-form { display: flex; width: min(300px, 40vw); border: 1px solid #d6dfe8; border-radius: 24px; background: #fff; }
 .search-form input { width: 100%; padding: 9px 14px; border: 0; border-radius: inherit; outline: 0; }
 .search-form button { width: 42px; border: 0; background: transparent; color: #253d54; font-size: 20px; cursor: pointer; }
-.course-list { display: grid; gap: 9px; }
+.course-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .course-list-header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; }
 .course-list-header h2 { margin: 0; font-size: 19px; }
 .course-list-header h2 span { color: var(--muted); font-size: 13px; font-weight: 400; }
-.course-row { display: flex; min-height: 62px; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+.course-list-header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.course-row { display: grid; min-width: 0; gap: 14px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 3px 12px #20466b08; }
+.course-card-heading, .course-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .course-summary { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
 .course-number, .module-number { display: grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border-radius: 5px; background: #e8f1f8; color: #456781; font-size: 10px; font-weight: 700; }
-.course-info { display: grid; min-width: 0; }
-.course-info strong { overflow: hidden; color: #284a6c; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.course-info { display: grid; min-width: 0; gap: 3px; }
+.course-info strong { color: #284a6c; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
 .course-info small { color: var(--muted); font-size: 10px; }
+.course-card-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.course-card-meta span { padding: 4px 9px; border-radius: 20px; background: #f1f5fa; color: #546a80; font-size: 11px; }
+.course-card-actions form { margin: 0; }
+.course-card-actions .button.primary { min-width: 120px; }
+.status-badge { padding: 5px 13px; border-radius: 16px; background: #e4f6ed; color: #258257; font-size: 11px; font-weight: 700; }
+.status-badge.draft { background: #fff3da; color: #8a641c; }
 .button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #284a6c; font-size: 12px; font-weight: 700; cursor: pointer; }
 .button:hover { filter: brightness(.97); }
 .button.primary { border-color: var(--red); background: var(--red); color: #fff; }
@@ -49,8 +57,6 @@ textarea { resize: vertical; }
 .back-link { display: inline-block; margin-bottom: 16px; color: #426789; font-size: 13px; font-weight: 700; }
 .editor-page-heading { margin-bottom: 18px; }
 .editor-page .panel > h2 { margin: 0 0 8px; font-size: 17px; }
-.status-badge { padding: 5px 13px; border-radius: 16px; background: #e4f6ed; color: #258257; font-size: 11px; font-weight: 700; }
-.status-badge.draft { background: #fff3da; color: #8a641c; }
 .module-list { display: grid; gap: 10px; }
 .module-panel { padding: 14px 18px; }
 .module-panel > summary { display: flex; align-items: center; gap: 9px; cursor: pointer; list-style: none; }
@@ -76,20 +82,51 @@ textarea { resize: vertical; }
 .message.demo-warning { background: #fff3da; color: #79550e; }
 .empty-state { margin: 18px 0; padding: 20px; border: 1px dashed #c9d6e3; border-radius: 8px; color: var(--muted); text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.course-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.course-tools a { display: grid; gap: 4px; padding: 15px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.course-tools a:hover { border-color: #9e1d2a; }
+.course-tools strong { font-size: 13px; }
+.course-tools span, .course-tool-empty { color: var(--muted); font-size: 12px; }
+.instructor-panel .section-heading, .editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.instructor-panel .section-heading h2, .editor-heading h2 { margin-bottom: 0; }
+.instructor-panel .section-heading > span { color: var(--muted); font-size: 12px; }
+.course-instructor-list { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.course-instructor-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); }
+.course-instructor-list li > span { display: grid; gap: 2px; }
+.course-instructor-list small { color: var(--muted); }
+.assign-instructor-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+.assign-instructor-form label { font-size: 12px; font-weight: 700; }
+.assign-instructor-form select { min-width: min(280px, 100%); min-height: 34px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--navy); }
+.student-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.student-table { width: 100%; border-collapse: collapse; text-align: left; }
+.student-table th, .student-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.student-table thead th { background: #edf4fb; color: #365f86; font-size: 11px; text-transform: uppercase; }
+.student-table tbody tr:last-child > * { border-bottom: 0; }
+.student-table tbody th { min-width: 220px; font-size: 13px; }
+.student-table tbody th small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.student-table td { color: #53677c; font-size: 12px; }
+.student-status { padding: 4px 9px; border-radius: 16px; background: #f1f2f4; color: #66717e; font-size: 11px; font-weight: 700; }
+.student-status.active { background: #e4f6ed; color: #258257; }
+.student-empty { padding: 24px !important; color: var(--muted); text-align: center; }
 
 @media (max-width: 800px) {
     .topbar { height: 42px; padding: 0 16px; }
     .page-content { padding: 22px 15px 40px; }
     .page-heading { align-items: flex-start; flex-direction: column; }
     .search-form { width: 100%; }
+    .course-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 560px) {
     h1 { font-size: 22px; }
     .course-list-header { align-items: flex-start; gap: 12px; }
-    .course-row { flex-wrap: wrap; }
-    .course-summary { flex-basis: 100%; }
-    .course-row > form { margin-left: auto; }
+    .course-list { grid-template-columns: 1fr; }
+    .course-card-actions { align-items: stretch; }
+    .course-card-actions .button.primary { flex: 1; }
+    .course-tools { grid-template-columns: 1fr 1fr; }
+    .assign-instructor-form { align-items: stretch; flex-direction: column; }
+    .assign-instructor-form select { width: 100%; }
+    .student-table { min-width: 620px; }
     .form-grid, .lesson-form { grid-template-columns: 1fr; }
     .form-grid .wide, .lesson-form .wide { grid-column: auto; }
     .form-grid.compact, .lesson-list, .add-lesson { margin-left: 0; padding-left: 0; }
@@ -98,7 +135,7 @@ textarea { resize: vertical; }
 .dashboard-content { max-width: 1500px; }
 .dashboard-content .page-heading { margin-bottom: 24px; }
 .dashboard-metrics, .dashboard-panels { display: grid; gap: 18px; }
-.dashboard-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dashboard-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dashboard-metric, .dashboard-panel { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 11px; }
 .dashboard-metric { display: grid; gap: 4px; padding: 14px; border-top: 4px solid var(--navy); }
 .dashboard-metric:nth-child(even) { border-top-color: var(--red); }

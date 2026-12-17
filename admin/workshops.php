@@ -14,12 +14,26 @@ $db = database();
 ensureClassSessionsSchema($db);
 ensureWorkshopRegistrationsSchema($db);
 
-$courseQuery = $db->prepare("SELECT id FROM courses WHERE code='CSPS' LIMIT 1");
-$courseQuery->execute();
-$courseId = (int) $courseQuery->fetchColumn();
+$defaultCourseQuery = $db->prepare("SELECT id FROM courses WHERE code='CSPS' LIMIT 1");
+$defaultCourseQuery->execute();
+$defaultCourseId = (int) $defaultCourseQuery->fetchColumn();
+$rawCourseId = $_GET['course_id'] ?? $_POST['course_id'] ?? null;
+$requestedCourseId = courseAdminId($_GET['course_id'] ?? $_POST['course_id'] ?? 0);
+if ($rawCourseId !== null && !$requestedCourseId) {
+    http_response_code(404);
+    exit('Course not found.');
+}
+$courseId = $requestedCourseId ?: $defaultCourseId;
 if (!$courseId) {
     http_response_code(503);
     exit('CSPS course is unavailable.');
+}
+$courseQuery = $db->prepare('SELECT id,code,title FROM courses WHERE id=?');
+$courseQuery->execute([$courseId]);
+$course = $courseQuery->fetch();
+if (!$course) {
+    http_response_code(404);
+    exit('Course not found.');
 }
 
 $notice = '';
@@ -143,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $id = (int) $db->lastInsertId();
                 }
                 $db->commit();
-                header('Location: workshops.php?view=' . $view . '&year=' . $sessionYear . '&month=' . $sessionMonth . '&workshop_id=' . $id . '&saved=1', true, 303);
+                header('Location: workshops.php?course_id=' . $courseId . '&view=' . $view . '&year=' . $sessionYear . '&month=' . $sessionMonth . '&workshop_id=' . $id . '&saved=1', true, 303);
                 exit;
             }
 
@@ -165,7 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $db->prepare('DELETE FROM class_sessions WHERE id=? AND course_id=?')->execute([(int) $id, $courseId]);
                 $db->commit();
-                header('Location: workshops.php?view=' . $view . '&year=' . $year . '&month=' . $month . '&deleted=1', true, 303);
+                header('Location: workshops.php?course_id=' . $courseId . '&view=' . $view . '&year=' . $year . '&month=' . $month . '&deleted=1', true, 303);
                 exit;
             }
 
@@ -193,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $update = $db->prepare('UPDATE workshop_registrations r JOIN class_sessions s ON s.id=r.class_session_id SET r.status=?, r.confirmed_at=IF(?=\'confirmed\',COALESCE(r.confirmed_at,UTC_TIMESTAMP()),NULL), r.confirmation_token_hash=NULL, r.confirmation_expires_at=NULL WHERE r.id=? AND s.course_id=?');
                 $update->execute([$registrationStatus, $registrationStatus, (int) $registrationId, $courseId]);
                 $db->commit();
-                header('Location: workshops.php?view=' . $view . '&year=' . $year . '&month=' . $month . '&workshop_id=' . $selectedWorkshopId . '&updated=1', true, 303);
+                header('Location: workshops.php?course_id=' . $courseId . '&view=' . $view . '&year=' . $year . '&month=' . $month . '&workshop_id=' . $selectedWorkshopId . '&updated=1', true, 303);
                 exit;
             }
 
@@ -244,7 +258,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 error_log('Workshop notification sent for workshop ' . (int) $workshopId . ' to ' . $sentCount . ' confirmed participants.');
-                header('Location: workshops.php?view=' . $view . '&year=' . $year . '&month=' . $month . '&workshop_id=' . (int) $workshopId . '&sent=' . $sentCount . '&skipped=' . $invalidRecipientCount, true, 303);
+                header('Location: workshops.php?course_id=' . $courseId . '&view=' . $view . '&year=' . $year . '&month=' . $month . '&workshop_id=' . (int) $workshopId . '&sent=' . $sentCount . '&skipped=' . $invalidRecipientCount, true, 303);
                 exit;
             }
 
@@ -355,40 +369,43 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Workshop Management | SmartWills Academy Admin</title>
+    <title><?= adminWorkshopEscape($course['title']) ?> Workshops | SmartWills Academy Admin</title>
     <link rel="stylesheet" href="../assets/css/admin-workshops.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-workshops.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin-sidebar.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-sidebar.css') ?>">
 </head>
 <body>
-<?php $adminSection = 'workshops'; require __DIR__ . '/sidebar.php'; ?>
+<?php $adminSection = 'courses'; require __DIR__ . '/sidebar.php'; ?>
 <main class="admin-main">
     <header class="topbar"><span>SMARTWILLS RT ACADEMY &nbsp; ADMIN<?= $localDemoAccess ? ' · LOCAL DEMO' : '' ?></span><span><?= adminWorkshopEscape($adminUser['name'] ?? 'Demo Admin') ?> · Admin</span></header>
     <section class="page-content">
         <div class="page-heading">
-            <div><h1>Workshop Management</h1><p>Manage CSPS workshops, instructors, capacity, registrations and participant updates.</p></div>
-            <a class="button primary" href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;add=1">＋ Add Workshop</a>
+            <div><h1><?= adminWorkshopEscape($course['code']) ?> Workshops</h1><p>Manage workshops and registrations for <?= adminWorkshopEscape($course['title']) ?>.</p></div>
+            <a class="button primary" href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;add=1">＋ Add Workshop</a>
         </div>
+        <a class="back-link" href="course-editor.php?course_id=<?= $courseId ?>">← Back to course</a>
         <?php if ($localDemoAccess): ?><p class="message demo-warning" role="note">Local demo access is active. Changes affect the configured local database. Sending email requires an authenticated administrator.</p><?php endif; ?>
         <?php if ($notice !== ''): ?><p class="message success" role="status"><?= adminWorkshopEscape($notice) ?></p><?php endif; ?>
         <?php if ($error !== ''): ?><p class="message error" role="alert"><?= adminWorkshopEscape($error) ?></p><?php endif; ?>
 
         <nav class="tabs" aria-label="Workshop sections">
-            <a class="<?= $view === 'schedule' ? 'active' : '' ?>" href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Schedule</a>
-            <a class="<?= $view === 'registrations' ? 'active' : '' ?>" href="?view=registrations&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Registrations <span><?= count($allRegistrations) ?></span></a>
+            <a class="<?= $view === 'schedule' ? 'active' : '' ?>" href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Schedule</a>
+            <a class="<?= $view === 'registrations' ? 'active' : '' ?>" href="?course_id=<?= $courseId ?>&amp;view=registrations&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Registrations <span><?= count($allRegistrations) ?></span></a>
         </nav>
         <form class="filters" method="get">
+            <input type="hidden" name="course_id" value="<?= $courseId ?>">
             <input type="hidden" name="view" value="<?= adminWorkshopEscape($view) ?>">
             <label>Year <select name="year"><?php foreach ($years as $optionYear): ?><option value="<?= $optionYear ?>" <?= $year === $optionYear ? 'selected' : '' ?>><?= $optionYear ?></option><?php endforeach; ?></select></label>
             <label>Month <select name="month"><option value="0">All months</option><?php for ($m = 1; $m <= 12; $m++): ?><option value="<?= $m ?>" <?= $month === $m ? 'selected' : '' ?>><?= date('F', mktime(0, 0, 0, $m, 1)) ?></option><?php endfor; ?></select></label>
             <button class="button" type="submit">Filter</button>
-            <a class="button" href="?view=<?= adminWorkshopEscape($view) ?>&amp;year=<?= $year ?>&amp;month=<?= $month ?><?= $selectedWorkshopId ? '&amp;workshop_id=' . $selectedWorkshopId : '' ?>&amp;export=csv">Export CSV</a>
+            <a class="button" href="?course_id=<?= $courseId ?>&amp;view=<?= adminWorkshopEscape($view) ?>&amp;year=<?= $year ?>&amp;month=<?= $month ?><?= $selectedWorkshopId ? '&amp;workshop_id=' . $selectedWorkshopId : '' ?>&amp;export=csv">Export CSV</a>
         </form>
 
         <?php if ($showWorkshopForm): ?>
             <section class="panel">
-                <div class="section-heading"><h2><?= $editWorkshop ? 'Edit workshop' : 'Add workshop' ?></h2><a href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Close</a></div>
+                <div class="section-heading"><h2><?= $editWorkshop ? 'Edit workshop' : 'Add workshop' ?></h2><a href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>">Close</a></div>
                 <form method="post" class="form-grid">
                     <input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>">
+                    <input type="hidden" name="course_id" value="<?= $courseId ?>">
                     <input type="hidden" name="action" value="save_workshop">
                     <input type="hidden" name="id" value="<?= (int) ($editWorkshop['id'] ?? 0) ?>">
                     <input type="hidden" name="view" value="<?= adminWorkshopEscape($view) ?>">
@@ -406,7 +423,7 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
                     <label class="wide">Description<textarea name="description" rows="3" maxlength="10000"><?= adminWorkshopEscape($editWorkshop['description'] ?? '') ?></textarea></label>
                     <label class="wide">Zoom meeting link<input type="url" name="zoom_url" maxlength="2048" value="<?= adminWorkshopEscape($editWorkshop['zoom_url'] ?? '') ?>"></label>
                     <label class="wide">Recording link (optional)<input type="url" name="recording_url" maxlength="2048" value="<?= adminWorkshopEscape($editWorkshop['recording_url'] ?? '') ?>"></label>
-                    <div class="wide form-actions"><button class="button primary" type="submit">Save workshop</button><?php if ($editWorkshop): ?><a class="button" href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;add=1">Add another</a><?php endif; ?></div>
+                    <div class="wide form-actions"><button class="button primary" type="submit">Save workshop</button><?php if ($editWorkshop): ?><a class="button" href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;add=1">Add another</a><?php endif; ?></div>
                 </form>
             </section>
         <?php endif; ?>
@@ -423,9 +440,9 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
                             <td><span class="status status-<?= adminWorkshopEscape($session['status']) ?>"><?= adminWorkshopEscape(ucfirst((string) $session['status'])) ?></span></td>
                             <td><?= $confirmed ?> confirmed<small><?= (int) $session['pending_count'] ?> pending</small></td>
                             <td><?= adminWorkshopCapacityLabel($session) ?><small><?= $left === null ? 'No limit' : $left . ' seats left' ?></small></td>
-                            <td class="actions"><a class="button small" href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= (int) $session['id'] ?>">Edit / attendees</a>
+                            <td class="actions"><a class="button small" href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= (int) $session['id'] ?>">Edit / attendees</a>
                                 <form method="post" onsubmit="return confirm('Delete this workshop? Workshops with registrations must be cancelled instead.');">
-                                    <input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_workshop"><input type="hidden" name="workshop_id" value="<?= (int) $session['id'] ?>"><input type="hidden" name="view" value="<?= adminWorkshopEscape($view) ?>"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>">
+                                    <input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="course_id" value="<?= $courseId ?>"><input type="hidden" name="action" value="delete_workshop"><input type="hidden" name="workshop_id" value="<?= (int) $session['id'] ?>"><input type="hidden" name="view" value="<?= adminWorkshopEscape($view) ?>"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>">
                                     <button class="button small danger" type="submit">Delete</button>
                                 </form>
                             </td>
@@ -436,10 +453,10 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
             </section>
             <?php if ($editWorkshop): ?>
                 <section class="panel">
-                    <div class="section-heading"><h2>Registrations · <?= adminWorkshopEscape($editWorkshop['topic']) ?></h2><a href="?view=registrations&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= $selectedWorkshopId ?>">View all registrations</a></div>
+                    <div class="section-heading"><h2>Registrations · <?= adminWorkshopEscape($editWorkshop['topic']) ?></h2><a href="?course_id=<?= $courseId ?>&amp;view=registrations&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= $selectedWorkshopId ?>">View all registrations</a></div>
                     <div class="table-wrap"><table><thead><tr><th>Participant</th><th>Email</th><th>Program</th><th>Registered</th><th>Status</th><th>Update status</th></tr></thead><tbody>
                         <?php foreach ($participants as $participant): ?>
-                            <tr><td><?= adminWorkshopEscape($participant['name']) ?></td><td><?= adminWorkshopEscape($participant['email']) ?></td><td><?= adminWorkshopEscape($participant['student_program'] ?? 'Student') ?></td><td><?= adminWorkshopEscape($participant['created_at']) ?></td><td><?= adminWorkshopEscape(ucfirst((string) $participant['status'])) ?></td><td><form method="post" class="status-form"><input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="registration_status"><input type="hidden" name="registration_id" value="<?= (int) $participant['registration_id'] ?>"><input type="hidden" name="workshop_id" value="<?= $selectedWorkshopId ?>"><input type="hidden" name="view" value="schedule"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>"><select name="registration_status"><option value="pending" <?= $participant['status'] === 'pending' ? 'selected' : '' ?>>Pending</option><option value="confirmed" <?= $participant['status'] === 'confirmed' ? 'selected' : '' ?>>Confirmed</option><option value="cancelled" <?= $participant['status'] === 'cancelled' ? 'selected' : '' ?>>Cancelled</option></select><button class="button small" type="submit">Save</button></form></td></tr>
+                            <tr><td><?= adminWorkshopEscape($participant['name']) ?></td><td><?= adminWorkshopEscape($participant['email']) ?></td><td><?= adminWorkshopEscape($participant['student_program'] ?? 'Student') ?></td><td><?= adminWorkshopEscape($participant['created_at']) ?></td><td><?= adminWorkshopEscape(ucfirst((string) $participant['status'])) ?></td><td><form method="post" class="status-form"><input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="course_id" value="<?= $courseId ?>"><input type="hidden" name="action" value="registration_status"><input type="hidden" name="registration_id" value="<?= (int) $participant['registration_id'] ?>"><input type="hidden" name="workshop_id" value="<?= $selectedWorkshopId ?>"><input type="hidden" name="view" value="schedule"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>"><select name="registration_status"><option value="pending" <?= $participant['status'] === 'pending' ? 'selected' : '' ?>>Pending</option><option value="confirmed" <?= $participant['status'] === 'confirmed' ? 'selected' : '' ?>>Confirmed</option><option value="cancelled" <?= $participant['status'] === 'cancelled' ? 'selected' : '' ?>>Cancelled</option></select><button class="button small" type="submit">Save</button></form></td></tr>
                         <?php endforeach; ?>
                         <?php if (!$participants): ?><tr><td class="empty" colspan="6">No registrations yet.</td></tr><?php endif; ?>
                     </tbody></table></div>
@@ -453,7 +470,7 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
                     <?php else: ?>
                         <p class="help">This sends a separate email to each confirmed participant. Pending and cancelled registrations are excluded. Workshop date, instructor and Zoom link (if set) are included automatically.</p>
                         <form method="post" class="form-grid" onsubmit="return confirm('Send this email to <?= $confirmedEmailCount ?> confirmed participant(s)?');">
-                            <input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="send_notification"><input type="hidden" name="workshop_id" value="<?= $selectedWorkshopId ?>"><input type="hidden" name="view" value="schedule"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>">
+                            <input type="hidden" name="csrf" value="<?= adminWorkshopEscape($_SESSION['csrf']) ?>"><input type="hidden" name="course_id" value="<?= $courseId ?>"><input type="hidden" name="action" value="send_notification"><input type="hidden" name="workshop_id" value="<?= $selectedWorkshopId ?>"><input type="hidden" name="view" value="schedule"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>">
                             <label class="wide">Email subject<input name="email_subject" maxlength="200" required value="<?= adminWorkshopEscape('Workshop update: ' . $editWorkshop['topic']) ?>"></label>
                             <label class="wide">Message<textarea name="email_message" rows="5" maxlength="10000" required placeholder="Write the update to send to confirmed participants."></textarea></label>
                             <div class="wide form-actions"><button class="button primary" type="submit">Send email to confirmed participants</button></div>
@@ -466,7 +483,7 @@ $formFormat = (string) ($editWorkshop['session_format'] ?? 'Online');
                 <div class="section-heading"><h2>Registrations · <?= $year ?><?= $month ? ' · ' . date('F', mktime(0, 0, 0, $month, 1)) : '' ?></h2><span><?= count($allRegistrations) ?> registrations</span></div>
                 <div class="table-wrap"><table><thead><tr><th>Workshop</th><th>Date &amp; time</th><th>Instructor</th><th>Participant</th><th>Email</th><th>Registered</th><th>Status</th><th></th></tr></thead><tbody>
                     <?php foreach ($allRegistrations as $registration): ?>
-                        <tr><td><?= adminWorkshopEscape($registration['topic']) ?></td><td><?= adminWorkshopEscape(date('j M Y', strtotime((string) $registration['session_date'])) . ' · ' . substr((string) $registration['start_time'], 0, 5)) ?></td><td><?= adminWorkshopEscape($registration['trainer_name']) ?></td><td><?= adminWorkshopEscape($registration['name']) ?></td><td><?= adminWorkshopEscape($registration['email']) ?></td><td><?= adminWorkshopEscape($registration['created_at']) ?></td><td><span class="status status-<?= adminWorkshopEscape($registration['status']) ?>"><?= adminWorkshopEscape(ucfirst((string) $registration['status'])) ?></span></td><td><a class="button small" href="?view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= (int) $registration['session_id'] ?>">Workshop</a></td></tr>
+                        <tr><td><?= adminWorkshopEscape($registration['topic']) ?></td><td><?= adminWorkshopEscape(date('j M Y', strtotime((string) $registration['session_date'])) . ' · ' . substr((string) $registration['start_time'], 0, 5)) ?></td><td><?= adminWorkshopEscape($registration['trainer_name']) ?></td><td><?= adminWorkshopEscape($registration['name']) ?></td><td><?= adminWorkshopEscape($registration['email']) ?></td><td><?= adminWorkshopEscape($registration['created_at']) ?></td><td><span class="status status-<?= adminWorkshopEscape($registration['status']) ?>"><?= adminWorkshopEscape(ucfirst((string) $registration['status'])) ?></span></td><td><a class="button small" href="?course_id=<?= $courseId ?>&amp;view=schedule&amp;year=<?= $year ?>&amp;month=<?= $month ?>&amp;workshop_id=<?= (int) $registration['session_id'] ?>">Workshop</a></td></tr>
                     <?php endforeach; ?>
                     <?php if (!$allRegistrations): ?><tr><td class="empty" colspan="8">No registrations for this selection.</td></tr><?php endif; ?>
                 </tbody></table></div>

@@ -12,20 +12,15 @@ $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Singapore'));
 $upcomingSql = "status = 'scheduled' AND (session_date > ? OR (session_date = ? AND start_time >= ?))";
 $upcomingParams = [$now->format('Y-m-d'), $now->format('Y-m-d'), $now->format('H:i:s')];
 $counts = $db->query("SELECT
-    (SELECT COUNT(*) FROM courses WHERE status = 'published') AS courses,
-    (SELECT COUNT(*) FROM lessons) AS lessons,
-    (SELECT COUNT(DISTINCT user_id) FROM workshop_registrations WHERE status = 'confirmed') AS registrations,
-    (SELECT COUNT(*) FROM assessment_questions WHERE active = 1) AS questions")->fetch();
-$countWorkshops = $db->prepare("SELECT COUNT(*) FROM class_sessions WHERE $upcomingSql");
-$countWorkshops->execute($upcomingParams);
+    (SELECT COUNT(*) FROM courses) AS courses,
+    (SELECT COUNT(*) FROM users WHERE role = 'student') AS students,
+    (SELECT COUNT(*) FROM instructors) AS instructors")->fetch();
 $metrics = [
-    ['Courses', $counts['courses'], 'Published courses', 'course-management.php'],
-    ['Lessons', $counts['lessons'], 'Learning lessons', 'course-management.php'],
-    ['Workshops', $countWorkshops->fetchColumn(), 'Upcoming sessions', 'workshops.php'],
-    ['Registrations', $counts['registrations'], 'Confirmed participants', 'workshops.php?view=registrations'],
-    ['Questions', $counts['questions'], 'Active assessment questions', 'assessments.php'],
+    ['Students', $counts['students'], 'Registered student accounts', 'user-management.php'],
+    ['Instructors', $counts['instructors'], 'Academy instructors', 'course-management.php'],
+    ['Courses', $counts['courses'], 'All academy courses', 'course-management.php'],
 ];
-$workshopQuery = $db->prepare("SELECT id, topic, trainer_name, session_date, start_time, duration_minutes FROM class_sessions
+$workshopQuery = $db->prepare("SELECT id, course_id, topic, trainer_name, session_date, start_time, duration_minutes FROM class_sessions
     WHERE $upcomingSql ORDER BY session_date, start_time, id LIMIT 2");
 $workshopQuery->execute($upcomingParams);
 $workshops = $workshopQuery->fetchAll();
@@ -79,7 +74,7 @@ $activities = $db->query("SELECT activity.*, UNIX_TIMESTAMP(happened_at) AS acti
                 <div class="dashboard-panel-heading"><h2 id="workshops-heading">Upcoming Workshops</h2></div>
                 <?php foreach ($workshops as $workshop): ?>
                     <?php $start = new DateTimeImmutable($workshop['session_date'] . ' ' . $workshop['start_time'], $now->getTimezone()); ?>
-                    <a class="dashboard-workshop" href="workshops.php?year=<?= $start->format('Y') ?>&amp;month=<?= $start->format('n') ?>&amp;workshop_id=<?= (int) $workshop['id'] ?>">
+                    <a class="dashboard-workshop" href="workshops.php?course_id=<?= (int) $workshop['course_id'] ?>&amp;year=<?= $start->format('Y') ?>&amp;month=<?= $start->format('n') ?>&amp;workshop_id=<?= (int) $workshop['id'] ?>">
                         <span class="planner-workshop-date" aria-hidden="true"><strong><?= $start->format('d') ?></strong><?= $start->format('M') ?></span>
                         <div class="planner-workshop-info"><strong><?= escape($workshop['topic']) ?></strong><p><?= $start->format('d M Y · h:i A') ?> – <?= $start->modify('+' . (int) $workshop['duration_minutes'] . ' minutes')->format('h:i A') ?></p><p>Instructor: <?= escape($workshop['trainer_name']) ?></p></div>
                         <span class="dashboard-status">Upcoming</span>
@@ -90,7 +85,7 @@ $activities = $db->query("SELECT activity.*, UNIX_TIMESTAMP(happened_at) AS acti
         </div>
         <section class="dashboard-actions" aria-labelledby="actions-heading">
             <h2 id="actions-heading">Quick Actions</h2>
-            <div><a class="button primary" href="course-editor.php">+ Add Course</a><a class="button" href="workshops.php?add=1">+ Add Workshop</a><a class="button" href="assessments.php?add=1#add-question">+ Add Question</a></div>
+            <div><a class="button primary" href="course-editor.php">+ Add Course</a><a class="button" href="user-management.php">Manage Students</a></div>
         </section>
     </div>
 </main>

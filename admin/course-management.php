@@ -95,19 +95,23 @@ $courses = $query->fetchAll();
         <?php if ($localDemoAccess): ?><p class="message demo-warning" role="note">Local demo access is active. Changes affect the configured local database.</p><?php endif; ?>
         <?php if ($notice !== ''): ?><p class="message success" role="status"><?= courseAdminEscape($notice) ?></p><?php endif; ?>
         <?php if ($error !== ''): ?><p class="message error" role="alert"><?= courseAdminEscape($error) ?></p><?php endif; ?>
-        <div class="course-list-header"><h2>Courses <span><?= count($courses) ?></span></h2><a class="button primary" href="course-editor.php">＋ Add course</a></div>
+        <div class="course-list-header"><div><h2>Courses <span><?= count($courses) ?></span></h2><p>Select a course to manage its content and learning tools.</p></div><a class="button primary" href="course-editor.php">＋ Add course</a></div>
         <section class="course-list" aria-label="Courses">
             <?php foreach ($courses as $index => $course): ?>
                 <article class="course-row">
-                    <a class="course-summary" href="course-editor.php?course_id=<?= (int) $course['id'] ?>">
+                    <div class="course-card-heading">
                         <span class="course-number"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span>
-                        <span class="course-info"><strong><?= courseAdminEscape($course['title']) ?></strong><small><?= courseAdminEscape($course['code']) ?> · <?= (int) $course['module_count'] ?> modules · <?= (int) $course['lesson_count'] ?> lessons · <?= courseAdminEscape(strtoupper($course['status'])) ?></small></span>
-                    </a>
-                    <a class="button secondary" href="course-editor.php?course_id=<?= (int) $course['id'] ?>">Edit course</a>
-                    <form method="post" onsubmit="return confirm('Delete this course and its modules and lessons? Courses with learner or related records cannot be deleted.');">
-                        <input type="hidden" name="csrf" value="<?= courseAdminEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_course"><input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
-                        <button class="button danger" type="submit">Delete</button>
-                    </form>
+                        <span class="status-badge <?= courseAdminEscape($course['status']) ?>"><?= courseAdminEscape(ucfirst($course['status'])) ?></span>
+                    </div>
+                    <div class="course-info"><small><?= courseAdminEscape($course['code']) ?></small><strong><?= courseAdminEscape($course['title']) ?></strong></div>
+                    <div class="course-card-meta"><span><?= (int) $course['module_count'] ?> modules</span><span><?= (int) $course['lesson_count'] ?> lessons</span></div>
+                    <div class="course-card-actions">
+                        <a class="button primary" href="course-editor.php?course_id=<?= (int) $course['id'] ?>">View course</a>
+                        <form method="post" onsubmit="return confirm('Delete this course and its modules and lessons? Courses with learner or related records cannot be deleted.');">
+                            <input type="hidden" name="csrf" value="<?= courseAdminEscape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_course"><input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
+                            <button class="button danger outline" type="submit">Delete</button>
+                        </form>
+                    </div>
                 </article>
             <?php endforeach; ?>
             <?php if (!$courses): ?><p class="empty-state">No courses found.</p><?php endif; ?>

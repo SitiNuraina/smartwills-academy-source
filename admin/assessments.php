@@ -6,7 +6,7 @@ require_once __DIR__ . '/course-admin-support.php';
 
 $localDemoAccess = courseAdminLocalDemoAccessEnabled();
 $adminUser = $localDemoAccess ? currentUser() : requireRole('admin');
-$adminSection = 'assessments';
+$adminSection = 'courses';
 $db = database();
 $courses = $db->query("SELECT id, code, title, pass_rate FROM courses ORDER BY (code = 'CSPS') DESC, position, id")->fetchAll(PDO::FETCH_UNIQUE);
 $courseId = courseAdminId($_POST['course_id'] ?? $_GET['course_id'] ?? 0);
@@ -134,6 +134,7 @@ $notice = match ($_GET['saved'] ?? '') {
             <div><h1>Assessment Management</h1><p>Manage question banks, answer options and correct answers.</p></div>
             <?php if ($course): ?><a class="button primary assessment-add" href="<?= escape($baseUrl) ?>&amp;add=1#add-question">+ Add Question</a><?php endif; ?>
         </div>
+        <?php if ($course): ?><a class="back-link" href="course-editor.php?course_id=<?= $courseId ?>">← Back to course</a><?php endif; ?>
         <?php if ($error !== ''): ?><p class="message error" role="alert"><?= escape($error) ?></p><?php endif; ?>
         <?php if ($notice !== ''): ?><p class="message success" role="status"><?= escape($notice) ?></p><?php endif; ?>
         <?php if ($course): ?>

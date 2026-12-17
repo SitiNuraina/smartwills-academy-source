@@ -27,3 +27,11 @@ for (const form of document.querySelectorAll('[data-deactivate-question]')) {
         }
     });
 }
+
+for (const form of document.querySelectorAll('[data-delete-question]')) {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm('Permanently delete this inactive question? Deletion is blocked if a learner attempt used it.')) {
+            event.preventDefault();
+        }
+    });
+}

@@ -211,6 +211,7 @@ $courseInstructors = [];
 $availableInstructors = [];
 $workshopCount = 0;
 $activeQuestionCount = 0;
+$inactiveQuestionCount = 0;
 if ($course) {
     $moduleQuery = $db->prepare('SELECT id,title,position,description FROM modules WHERE course_id=? ORDER BY position,id');
     $moduleQuery->execute([$selectedCourseId]);
@@ -230,9 +231,9 @@ if ($course) {
     $workshopQuery = $db->prepare('SELECT COUNT(*) FROM class_sessions WHERE course_id=?');
     $workshopQuery->execute([$selectedCourseId]);
     $workshopCount = (int) $workshopQuery->fetchColumn();
-    $assessmentQuery = $db->prepare('SELECT COUNT(*) FROM assessment_questions WHERE course_id=? AND active=1');
+    $assessmentQuery = $db->prepare('SELECT SUM(active=1), SUM(active=0) FROM assessment_questions WHERE course_id=?');
     $assessmentQuery->execute([$selectedCourseId]);
-    $activeQuestionCount = (int) $assessmentQuery->fetchColumn();
+    [$activeQuestionCount, $inactiveQuestionCount] = array_map('intval', $assessmentQuery->fetch(PDO::FETCH_NUM));
 }
 ?>
 <!doctype html>
@@ -286,7 +287,7 @@ if ($course) {
                 <a href="#modules"><strong>Modules &amp; lessons</strong><span><?= count($modules) ?> modules</span></a>
                 <a href="#instructors"><strong>Instructors</strong><span><?= count($courseInstructors) ?> assigned</span></a>
                 <a href="workshops.php?course_id=<?= (int) $course['id'] ?>"><strong>Workshops</strong><span><?= $workshopCount ?> workshops</span></a>
-                <a href="assessments.php?course_id=<?= (int) $course['id'] ?>"><strong>Assessments</strong><span><?= $activeQuestionCount ?> active questions</span></a>
+                <a href="assessments.php?course_id=<?= (int) $course['id'] ?>"><strong>Assessments</strong><span><?= $activeQuestionCount ?> active · <?= $inactiveQuestionCount ?> inactive questions</span></a>
             </nav>
 
             <section class="panel instructor-panel" id="instructors">

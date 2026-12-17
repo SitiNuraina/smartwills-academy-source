@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$course || $courseId !== courseAdminId($_POST['course_id'] ?? 0)) {
             throw new RuntimeException('Select a valid course.');
         }
-        if (!in_array($action, ['save', 'deactivate'], true)) {
+        if (!in_array($action, ['save', 'deactivate', 'delete'], true)) {
             throw new RuntimeException('Choose a valid question action.');
         }
 
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$lock->fetchColumn()) throw new RuntimeException('Course no longer exists.');
 
         $previous = null;
-        if ($questionId || $action === 'deactivate') {
+        if ($questionId || in_array($action, ['deactivate', 'delete'], true)) {
             $lookup = $db->prepare('SELECT position, active FROM assessment_questions WHERE id = ? AND course_id = ? FOR UPDATE');
             $lookup->execute([$questionId, $courseId]);
             $previous = $lookup->fetch();
@@ -50,16 +50,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($isCsps) throw new RuntimeException('Edit the question to replace it while preserving the 60-question CSPS pool.');
             $deactivate->execute([$questionId, $courseId]);
             $redirect = '&saved=inactive';
+        } elseif ($action === 'delete') {
+            if ((bool) $previous['active']) throw new RuntimeException('Deactivate an active question before deleting it.');
+            $attempts = $db->prepare('SELECT a.result FROM assessment_attempts a JOIN enrollments e ON e.id = a.enrollment_id WHERE e.course_id = ? FOR UPDATE');
+            $attempts->execute([$courseId]);
+            while ($attempt = $attempts->fetch()) {
+                $result = json_decode((string) $attempt['result'], true);
+                $attemptQuestionIds = is_array($result) ? ($result['question_ids'] ?? null) : null;
+                if (!is_array($attemptQuestionIds) || !array_is_list($attemptQuestionIds)) {
+                    throw new RuntimeException('This course has assessment attempts without saved question IDs, so this question cannot be safely deleted. Keep it inactive to preserve learner records.');
+                }
+                if (in_array($questionId, array_map('intval', $attemptQuestionIds), true)) {
+                    throw new RuntimeException('This question is included in learner assessment attempts and cannot be deleted. Keep it inactive to preserve those records.');
+                }
+            }
+            $delete = $db->prepare('DELETE FROM assessment_questions WHERE id = ? AND course_id = ? AND active = 0');
+            $delete->execute([$questionId, $courseId]);
+            if ($delete->rowCount() !== 1) throw new RuntimeException('Question could not be deleted.');
+            $redirect = '&saved=deleted';
         } else {
-            $question = courseAdminField('question', 3000);
+            $question = courseAdminField('question', 3000, 'Question');
             $optionCount = ($_POST['type'] ?? '') === 'tf' ? 2 : 4;
             $options = [];
-            foreach (range(1, $optionCount) as $option) $options[] = courseAdminField('option_' . $option, 1000);
+            foreach (range(1, $optionCount) as $option) $options[] = courseAdminField('option_' . $option, 1000, 'Option ' . $option);
             $answer = filter_var($_POST['answer'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => $optionCount - 1]]);
             if ($answer === false || count(array_unique($options)) !== $optionCount) {
                 throw new RuntimeException('Enter distinct options and select the correct answer.');
             }
-            $explanation = courseAdminField('explanation', 3000, false);
+            $explanation = courseAdminField('explanation', 3000, 'Explanation', false);
             $position = $previous['position'] ?? null;
             if ($position === null) {
                 $next = $db->prepare('SELECT COALESCE(MAX(position), 0) + 1 FROM assessment_questions WHERE course_id = ?');
@@ -87,10 +105,12 @@ $query = $db->prepare('SELECT id, question, options, correct_option, explanation
 $query->execute([$courseId]);
 $questions = $query->fetchAll(PDO::FETCH_UNIQUE);
 $activeCount = 0;
+$inactiveCount = 0;
 foreach ($questions as &$item) {
     $item['options'] = json_decode($item['options'], true) ?: [];
     $item['type'] = count($item['options']) === 2 ? 'tf' : 'mc';
     $activeCount += (int) $item['active'];
+    $inactiveCount += (int) !(bool) $item['active'];
 }
 unset($item);
 $search = is_string($_GET['search'] ?? null) ? trim($_GET['search']) : '';
@@ -112,6 +132,7 @@ $notice = match ($_GET['saved'] ?? '') {
     'question' => 'Question saved.',
     'draft' => 'Question saved as inactive.',
     'inactive' => 'Question deactivated.',
+    'deleted' => 'Inactive question deleted.',
     default => '',
 };
 ?>
@@ -137,6 +158,7 @@ $notice = match ($_GET['saved'] ?? '') {
         <?php if ($course): ?><a class="back-link" href="course-editor.php?course_id=<?= $courseId ?>">← Back to course</a><?php endif; ?>
         <?php if ($error !== ''): ?><p class="message error" role="alert"><?= escape($error) ?></p><?php endif; ?>
         <?php if ($notice !== ''): ?><p class="message success" role="status"><?= escape($notice) ?></p><?php endif; ?>
+        <?php if ($activeCount === 0 && $inactiveCount > 0): ?><p class="message" role="status">No active assessment questions. <?= number_format($inactiveCount) ?> inactive question<?= $inactiveCount === 1 ? ' is' : 's are' ?> hidden by the current Status filter. Inactive questions also prevent course deletion; select “Inactive” in the filter below to view them.</p><?php endif; ?>
         <?php if ($course): ?>
             <section class="assessment-summary">
                 <div><h2><?= escape($course['code']) ?> Assessment</h2><p>Course: <?= escape($course['title']) ?></p></div>
@@ -193,6 +215,14 @@ $notice = match ($_GET['saved'] ?? '') {
                                             <input type="hidden" name="course_id" value="<?= $courseId ?>">
                                             <input type="hidden" name="question_id" value="<?= (int) $id ?>">
                                             <button class="assessment-deactivate" type="submit">Deactivate</button>
+                                        </form>
+                                    <?php elseif (!$item['active']): ?>
+                                        <form method="post" data-delete-question>
+                                            <input type="hidden" name="csrf" value="<?= escape($_SESSION['csrf']) ?>">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="course_id" value="<?= $courseId ?>">
+                                            <input type="hidden" name="question_id" value="<?= (int) $id ?>">
+                                            <button class="assessment-delete" type="submit">Delete</button>
                                         </form>
                                     <?php endif; ?>
                                 </div></td>

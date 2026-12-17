@@ -218,6 +218,7 @@ textarea { resize: vertical; }
 .assessment-row-actions .button { min-width: 56px; min-height: 30px; }
 .assessment-row-actions .button:hover { border-color: #365f86; background: #edf4fb; }
 .assessment-deactivate { padding: 5px 0; border: 0; background: transparent; color: #b91d29; font-size: 12px; font-weight: 700; cursor: pointer; }
+.assessment-delete { padding: 5px 0; border: 0; background: transparent; color: #b91d29; font-size: 12px; font-weight: 700; cursor: pointer; }
 .assessment-tip { margin-top: 18px; }
 .assessment-page [hidden] { display: none; }
 .assessment-page :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #365f86; outline-offset: 2px; }

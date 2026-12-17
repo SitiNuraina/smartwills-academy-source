@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ([
                 'enrollments' => 'SELECT COUNT(*) FROM enrollments WHERE course_id=?',
                 'payments' => 'SELECT COUNT(*) FROM demo_payments WHERE course_id=?',
-                'assessment questions' => 'SELECT COUNT(*) FROM assessment_questions WHERE course_id=?',
+                'assessment question records (including inactive or draft questions)' => 'SELECT COUNT(*) FROM assessment_questions WHERE course_id=?',
                 'other courses that require this course' => 'SELECT COUNT(*) FROM courses WHERE prerequisite_course_id=? OR parent_program_id=?',
             ] as $label => $sql) {
                 $check = $db->prepare($sql);
